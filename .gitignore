@@ -1,0 +1,17 @@
+# Python ortami ve onbellek
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Veri dosyalari repoya girmez (buyuk ve yeniden indirilebilir)
+data/
+
+# Gizli bilgiler: API anahtarlari asla repoya girmez
+.cdsapirc
+.env
+
+# Sistem dosyalari
+.DS_Store
+Thumbs.db
