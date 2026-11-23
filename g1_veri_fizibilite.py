@@ -71,7 +71,16 @@ def weibull_moment(hiz: pd.Series) -> tuple[float, float]:
 def nasa_power(lat, lon, bas, bit) -> pd.DataFrame | None:
     url = NASA_URL.format(lat=lat, lon=lon, bas=bas, bit=bit)
     try:
-        with urllib.request.urlopen(url, timeout=120) as r:
+        # Mac'te python.org kurulumu sistem sertifikalarini gormeyebilir;
+        # requests ile gelen certifi paketinin sertifikalarini kullan.
+        ctx = None
+        try:
+            import certifi
+            import ssl
+            ctx = ssl.create_default_context(cafile=certifi.where())
+        except ImportError:
+            pass
+        with urllib.request.urlopen(url, timeout=120, context=ctx) as r:
             veri = json.load(r)
     except Exception as e:  # ag hatasi vb.
         print(f"   NASA POWER alinamadi: {e}")
@@ -146,7 +155,7 @@ def main():
     p.add_argument("--sahalar", nargs="*", default=list(SAHALAR), choices=list(SAHALAR))
     p.add_argument("--baslangic", type=int, default=2005)
     p.add_argument("--bitis", type=int, default=2024)
-    p.add_argument("--sadece-isle", action="store_true", help="ERA5 indirmeyi atla")
+    p.add_argument("--sadece-isle", action="store_true", help="ERA5 indirmeyi atla (var olan dosyalari isle; NASA POWER yine cekilir)")
     p.add_argument("--turbinler", action="store_true", help="windpowerlib turbin listesi")
     a = p.parse_args()
 
