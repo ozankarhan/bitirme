@@ -13,6 +13,10 @@ Model (iki katmanli / hiyerarsik):
          deterministik sin/cos: ortalama bir yilin dongusu
   a_ay = sd(takvim ayi) * u_ay,  u ~ ARIMA(p,0,q) (240 aylik degerden BIC ile secilir)
 
+Kantil esleme: z (standart saatlik kalan) normal degil, hafif sola carpik; normal varsaymak ortalama
+uretimi ~%1,3 dusuruyordu. ARIMA, z'nin normal skoru (g) uzerinde kurulur; simulasyonda g, z'nin
+gercek kantillerine geri cevrilir (tercume tablosu gibi).
+
 Cift sayma duzeltmesi: saatlik ARIMA da kendi basina biraz aylik oynama uretir. Aylik katmanin
 varyansi, gozlenen aylik varyanstan saatlik modelin urettigi kadar dusulerek ayarlanir.
 
@@ -96,12 +100,22 @@ def main():
     b_s, *_ = np.linalg.lstsq(X, r2 ** 2, rcond=None)
     s = np.sqrt(np.clip(X @ b_s, 0.05 * np.mean(r2 ** 2), None))
     z = r2 / s
+    # kantil esleme (normal skor donusumu): z hafif sola carpik (karekok fazla duzeltiyor).
+    # ARIMA normal skor g uzerinde kurulur; simulasyonda g, z'nin gercek kantillerine geri cevrilir.
+    z_sirali = np.sort(z)
+    p_izgara = (np.arange(len(z)) + 0.5) / len(z)
+    g = stats.norm.ppf(stats.rankdata(z) / (len(z) + 1))
+
+    def normalden_z(gg):
+        return np.interp(stats.norm.cdf(gg), p_izgara, z_sirali)
+    yaz(f"z carpiklik {stats.skew(z):+.3f}, fazla basiklik {stats.kurtosis(z):+.3f} -> "
+        f"kantil esleme ile normal skor g kullaniliyor")
     t0 = time.time()
-    tablo = v1.arma_sec(z, range(1, 5), range(0, 3), a.secim_saat)
+    tablo = v1.arma_sec(g, range(1, 5), range(0, 3), a.secim_saat)
     p, q = int(tablo.loc[0, "p"]), int(tablo.loc[0, "q"])
     yaz(tablo.round(1).to_string(index=False))
     yaz(f"Saatlik katman icin secilen: ARIMA({p},0,{q})  [{time.time()-t0:.0f} sn]")
-    ar, ma, s2, e = v1.arma_uydur(z, p, q)
+    ar, ma, s2, e = v1.arma_uydur(g, p, q)
     yaz(f"AR {np.round(ar,4).tolist()} | MA {np.round(ma,4).tolist()} | sigma2 {s2:.4f}")
     tablo.to_csv(CIKTI / "a2v2_saatlik_arima_secim.csv", index=False)
 
@@ -111,7 +125,7 @@ def main():
     s_sab = np.sqrt(np.clip(v1.fourier_tasarim(*v1.zaman_ozellikleri(SABLON)) @ b_s,
                             0.05 * np.mean(r2 ** 2), None))
     n_den = 200
-    z_den = arma_simule(ar, ma, s2, n_den * SAAT_YIL, rng)
+    z_den = normalden_z(arma_simule(ar, ma, s2, n_den * SAAT_YIL, rng))
     var_saatlik = ay_ortalamalari(np.tile(s_sab, n_den) * z_den, n_den).var(axis=0)
     # her takvim ayi icin yalnizca 20 deger var -> net varyansi tek yillik sin/cos ile yumusat
     var_net = np.clip(sd_ay ** 2 - var_saatlik, 0, None)
@@ -129,11 +143,14 @@ def main():
     u_sim = u_sim / u_sim.std()                          # birim varyans (u zaten standart)
     a_sim = (u_sim.reshape(a.yil, 12) * sd_ay_net)        # (yil, ay)
     a_saat = a_sim[:, SABLON_AY].ravel()
-    z_sim = arma_simule(ar, ma, s2, a.yil * SAAT_YIL, rng)
-    x_sim = np.tile(m_sab, a.yil) + a_saat + np.tile(s_sab, a.yil) * z_sim
-    v_sim = np.clip(x_sim, 0, None) ** 2
+    g_sim = arma_simule(ar, ma, s2, a.yil * SAAT_YIL, rng)
+    taban = np.tile(m_sab, a.yil) + a_saat
+    s_uzun = np.tile(s_sab, a.yil)
+    v_sim = np.clip(taban + s_uzun * normalden_z(g_sim), 0, None) ** 2      # kantil esleme
+    v_sim_normal = np.clip(taban + s_uzun * g_sim, 0, None) ** 2            # karsilastirma: normal varsayim
     yil_sim = np.repeat(np.arange(a.yil), SAAT_YIL)
     aep_sim = v1.yillik_aep(v_sim, egriden, yil_sim)
+    aep_normal = v1.yillik_aep(v_sim_normal, egriden, yil_sim)
     hiz_yil_sim = pd.Series(v_sim).groupby(yil_sim).mean()
     yaz(f"Sure {time.time()-t0:.0f} sn")
 
@@ -146,17 +163,22 @@ def main():
     v1_aep = pd.read_csv(v1_yol)["aep_MWh"] if v1_yol.exists() else None
 
     def satir(aep, hiz_yil, ay_hiz):
-        return [v.mean() if ay_hiz is ay_g else v_sim.mean(), ay_hiz.std() / ay_hiz.mean(),
-                hiz_yil.std() / hiz_yil.mean(), aep.mean(), aep.std() / aep.mean(),
+        return [hiz_yil.mean(), ay_hiz.std() / ay_hiz.mean(),
+                hiz_yil.std() / hiz_yil.mean(), aep.mean(), 100 * (aep.mean() / aep_g.mean() - 1),
+                aep.std() / aep.mean(),
                 aep.quantile(0.5), aep.quantile(0.1), 100 * (aep.quantile(0.1) / aep.quantile(0.5) - 1)]
 
-    idx = ["ort. hiz (m/s)", "aylik ort. hiz CV", "yillik ort. hiz CV", "ort. AEP (MWh)", "AEP CV",
+    idx = ["ort. hiz (m/s)", "aylik ort. hiz CV", "yillik ort. hiz CV", "ort. AEP (MWh)",
+           "ort. AEP farki (%)", "AEP CV",
            "P50 (MWh)", "P90 (MWh)", "P90/P50 - 1 (%)"]
     kars = pd.DataFrame({"Gecmis (20 yil)": satir(aep_g, hiz_yil_g, ay_g),
-                         "v2 simulasyon": satir(aep_sim, hiz_yil_sim, ay_s)}, index=idx)
+                         "v2 normal varsayim": satir(aep_normal, pd.Series(v_sim_normal).groupby(yil_sim).mean(),
+                                                     pd.Series(ay_ortalamalari(v_sim_normal, a.yil).ravel())),
+                         "v2 kantil esleme": satir(aep_sim, hiz_yil_sim, ay_s)}, index=idx)
     if v1_aep is not None:
         kars.insert(1, "v1 (sadece saatlik)",
-                    [np.nan, np.nan, np.nan, v1_aep.mean(), v1_aep.std() / v1_aep.mean(),
+                    [np.nan, np.nan, np.nan, v1_aep.mean(), 100 * (v1_aep.mean() / aep_g.mean() - 1),
+                     v1_aep.std() / v1_aep.mean(),
                      v1_aep.quantile(0.5), v1_aep.quantile(0.1),
                      100 * (v1_aep.quantile(0.1) / v1_aep.quantile(0.5) - 1)])
     yaz(kars.round(3).to_string())
