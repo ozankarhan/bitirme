@@ -126,6 +126,21 @@ def arma_sec(z: np.ndarray, p_list, q_list, son_saat: int) -> pd.DataFrame:
     return pd.DataFrame(satirlar).sort_values("bic").reset_index(drop=True)
 
 
+def duraganlik_testleri(z: np.ndarray, son_saat: int) -> dict:
+    """ARIMA'daki d (fark alma sayisi) icin: ADF ve KPSS testleri.
+    ADF  H0: birim kok var (duragan degil, fark al). p < 0,05 -> duragan.
+    KPSS H0: seri duragan.                        p > 0,05 -> duragan.
+    Ikisi de 'duragan' derse d = 0, yani ARIMA(p,0,q) = ARMA(p,q)."""
+    import warnings
+    from statsmodels.tsa.stattools import adfuller, kpss
+    zz = z[-son_saat:]
+    adf_ist, adf_p, *_ = adfuller(zz, maxlag=48, autolag=None)
+    with warnings.catch_warnings():  # KPSS p-degeri tablo disinda kalinca uyari verir
+        warnings.simplefilter("ignore")
+        kpss_ist, kpss_p, *_ = kpss(zz, regression="c", nlags=48)
+    return dict(adf_ist=adf_ist, adf_p=adf_p, kpss_ist=kpss_ist, kpss_p=kpss_p)
+
+
 def arma_uydur(z: np.ndarray, p: int, q: int):
     """Secilen ARMA'yi tum seriye uydurur. Dondurur: ar, ma katsayilari, sigma2, artiklar."""
     from statsmodels.tsa.arima.model import ARIMA
@@ -246,8 +261,22 @@ def main():
     yaz(f"Standart kalan z: ort {z.mean():+.3f}, std {z.std():.3f}, ACF(1) {acf(z,1)[1]:.3f}, "
         f"ACF(24) {acf(z,24)[24]:.3f}")
 
+    # --- 1b. duraganlik: ARIMA'daki d kac olmali?
+    yaz("\n=== 1b. DURAGANLIK (ARIMA'daki d) ===")
+    dt = duraganlik_testleri(z, a.secim_saat)
+    adf_ok, kpss_ok = dt["adf_p"] < 0.05, dt["kpss_p"] > 0.05
+    yaz(f"ADF : istatistik {dt['adf_ist']:.2f}, p = {dt['adf_p']:.3g} -> "
+        f"{'duragan' if adf_ok else 'birim kok reddedilemedi'}")
+    yaz(f"KPSS: istatistik {dt['kpss_ist']:.3f}, p = {dt['kpss_p']:.3g} -> "
+        f"{'duragan' if kpss_ok else 'duraganlik reddedildi'}")
+    if adf_ok and kpss_ok:
+        yaz("Sonuc: d = 0. ARIMA(p,0,q) = ARMA(p,q); fark almaya gerek yok.")
+    else:
+        yaz("Sonuc: testler tam uyusmuyor; d = 0 ile devam ediliyor ama d = 1 de denenmeli "
+            "(ruzgar ortalamaya dondugu icin d = 1 fiziksel olarak beklenmez).")
+
     # --- 2. ARMA secimi ve tahmini
-    yaz("\n=== 2. ARMA(p,q) SECIMI (son {} saat) ===".format(a.secim_saat))
+    yaz("\n=== 2. ARIMA(p,0,q) = ARMA(p,q) SECIMI (son {} saat) ===".format(a.secim_saat))
     t0 = time.time()
     tablo = arma_sec(z, range(1, a.p_max + 1), range(0, a.q_max + 1), a.secim_saat)
     tablo.to_csv(CIKTI / "a2_arma_secim.csv", index=False)
