@@ -98,6 +98,32 @@ def sigmalar(tur, merkez, s_sis, s_yil):
     return s_sis, s_yil
 
 
+def kaynaklari_kur(kod, scada, g, cv):
+    """Hava sansi disindaki belirsizlik kaynaklari (A1 ve A2 ayni tanimi kullanir).
+    g: hiz -> enerji carpani fonksiyonu; cv: hava sansinin yillik CV'si (uzun donem temsil icin)."""
+    kaynaklar = {}
+    if kod == "kelmarsh":
+        kaynaklar["kalibrasyon"] = ("carpan", scada["k"], scada["k_sis"], scada["k_yil"])
+    else:
+        kaynaklar["ERA5 hiz sapmasi"] = ("hiz", g, SIGMA_V_VARSAYILAN, 0.0)
+        kaynaklar["kalibrasyon"] = ("carpan", 1.0, 0.0, scada["k_yil"])
+    kaynaklar["uzun donem temsil"] = ("carpan", 1.0, cv / np.sqrt(20), 0.0)
+    kaynaklar["kullanilabilirlik"] = ("kayip", scada["L"], scada["L_sis"], scada["L_yil"])
+    kaynaklar["elektrik kaybi"] = ("kayip", ELEKTRIK[0], ELEKTRIK[1], 0.0)
+    return kaynaklar
+
+
+def net_carpan(kaynaklar):
+    """Merkez degerlerle brut -> net carpani."""
+    f = 1.0
+    for tur, merkez, _, _ in kaynaklar.values():
+        if tur == "carpan":
+            f *= merkez
+        elif tur == "kayip":
+            f *= 1 - merkez
+    return f
+
+
 def saha_analizi(kod, scada, rng, yaz):
     saha = A2.SAHALAR[kod]
     egriden, _ = A2.guc_egrisi(saha)
@@ -112,19 +138,13 @@ def saha_analizi(kod, scada, rng, yaz):
     yaz(f"Enerji duyarliligi: hiz +%1 -> uretim %{100*(g(0.01)-1):+.2f}; +%10 -> %{100*(g(0.10)-1):+.1f}, "
         f"-%10 -> %{100*(g(-0.10)-1):+.1f}")
 
-    kaynaklar = {}
     if kod == "kelmarsh":
         yaz(f"Kalibrasyon (SCADA {TAM_YILLAR[0]}-{TAM_YILLAR[-1]}, {scada['n']} yil): k = {scada['k']:.3f}; "
             f"yildan yila std %{100*scada['k_yil']:.1f}, ortalamanin belirsizligi %{100*scada['k_sis']:.1f}")
-        kaynaklar["kalibrasyon"] = ("carpan", scada["k"], scada["k_sis"], scada["k_yil"])
     else:
         yaz(f"Olcum yok: k = 1; ERA5 hiz sapmasi sigma_v = %{100*SIGMA_V_VARSAYILAN:.0f} (VARSAYIM); "
             f"zincirin yildan yila sapmasi Kelmarsh'tan (%{100*scada['k_yil']:.1f})")
-        kaynaklar["ERA5 hiz sapmasi"] = ("hiz", g, SIGMA_V_VARSAYILAN, 0.0)
-        kaynaklar["kalibrasyon"] = ("carpan", 1.0, 0.0, scada["k_yil"])
-    kaynaklar["uzun donem temsil"] = ("carpan", 1.0, cv / np.sqrt(20), 0.0)
-    kaynaklar["kullanilabilirlik"] = ("kayip", scada["L"], scada["L_sis"], scada["L_yil"])
-    kaynaklar["elektrik kaybi"] = ("kayip", ELEKTRIK[0], ELEKTRIK[1], 0.0)
+    kaynaklar = kaynaklari_kur(kod, scada, g, cv)
     yaz(f"Kullanilabilirlik kaybi (SCADA{'' if kod == 'kelmarsh' else ', Kelmarsh’tan aktarildi'}): "
         f"ort %{100*scada['L']:.1f}, yildan yila std %{100*scada['L_yil']:.1f}, ortalamanin belirsizligi "
         f"%{100*scada['L_sis']:.1f}; elektrik %{100*ELEKTRIK[0]:.1f} +- %{100*ELEKTRIK[1]:.1f} (VARSAYIM)")
