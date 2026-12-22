@@ -17,7 +17,7 @@ Sahaya gore:
   - Olcumsuz saha (Hill of Towie; 2. asamadaki Turkiye sahalari da boyle): k = 1, ERA5 ruzgar hizi
     sapmasi icin sigma_v senaryosu (dogrusal olmayan enerji egrisiyle); kayiplar ve zincirin yillik
     sapmasi Kelmarsh'tan aktarilir.
-VARSAYIM ile isaretli degerler kaynakla dogrulanacak.
+Varsayimlarin kaynaklari parametrelerin yaninda yazili.
 
 Calistirma sirasi: a2_model.py -> a2_backtest.py -> a2_belirsizlik.py
 Kullanim:  python3 a2_belirsizlik.py
@@ -40,9 +40,18 @@ Z90 = 1.2816
 TAM_YILLAR = range(2017, 2025)      # 2016 kismi yil (Mayis-Aralik), disarida
 
 # ---------------------------------------------------------------- varsayimlar
-ELEKTRIK = (0.015, 0.005)            # VARSAYIM: turbin cikisindan sayaca elektrik kaybi (ort, sigma)
-SIGMA_V_SENARYO = (0.03, 0.05, 0.07, 0.10)   # olcumsuz saha: ERA5 hiz sapmasi senaryolari
-SIGMA_V_VARSAYILAN = 0.07                    # VARSAYIM (literaturle dogrulanacak)
+# Elektrik kaybi (jeneratorden sayaca): enerji verimi raporlarinda tipik %2 (ornek: Sudenai RES EYA,
+# EMD 2007, UNFCCC JI). Kelmarsh SCADA "Energy Export" turbin cikisinda -> bu kayip ayrica uygulanir.
+ELEKTRIK = (0.020, 0.005)
+# Olcumsuz sahada ERA5 hiz sapmasinin belirsizligi (1 sigma), arazi tipine gore. Literatur:
+# Gualtieri 2021 (Energies 14:4169): duz Cabauw sahasinda sapma %7 icinde, kiyidaki Humansdorp'ta %14,
+# daglik Boulder ve Ghoroghchi'de cok daha buyuk dusuk tahmin. Kelmarsh'ta biz ~%9-10 olctuk.
+# Wang vd. (Imperial College, arXiv 2511.04781; 319 UK santrali): en buyuk dusuk tahmin Iskoc daglik
+# bolgesinde ve Galler daglarinda. Engebeli icin %10 bir alt sinir. Isaret arazi tipinden kestirilebilir ama
+# buyuklugu belirsiz -> sigma olarak alinir.
+SIGMA_V_ARAZI = {"duz": 0.07, "engebeli": 0.10}
+SAHA_ARAZI = {"kelmarsh": "duz", "hill_of_towie": "engebeli"}
+SIGMA_V_SENARYO = (0.03, 0.05, 0.07, 0.10, 0.14)   # duyarlilik tablosu
 
 
 def ruzgar_serisi(saha):
@@ -105,7 +114,7 @@ def kaynaklari_kur(kod, scada, g, cv):
     if kod == "kelmarsh":
         kaynaklar["kalibrasyon"] = ("carpan", scada["k"], scada["k_sis"], scada["k_yil"])
     else:
-        kaynaklar["ERA5 hiz sapmasi"] = ("hiz", g, SIGMA_V_VARSAYILAN, 0.0)
+        kaynaklar["ERA5 hiz sapmasi"] = ("hiz", g, SIGMA_V_ARAZI[SAHA_ARAZI.get(kod, "engebeli")], 0.0)
         kaynaklar["kalibrasyon"] = ("carpan", 1.0, 0.0, scada["k_yil"])
     kaynaklar["uzun donem temsil"] = ("carpan", 1.0, cv / np.sqrt(20), 0.0)
     kaynaklar["kullanilabilirlik"] = ("kayip", scada["L"], scada["L_sis"], scada["L_yil"])
@@ -142,12 +151,13 @@ def saha_analizi(kod, scada, rng, yaz):
         yaz(f"Kalibrasyon (SCADA {TAM_YILLAR[0]}-{TAM_YILLAR[-1]}, {scada['n']} yil): k = {scada['k']:.3f}; "
             f"yildan yila std %{100*scada['k_yil']:.1f}, ortalamanin belirsizligi %{100*scada['k_sis']:.1f}")
     else:
-        yaz(f"Olcum yok: k = 1; ERA5 hiz sapmasi sigma_v = %{100*SIGMA_V_VARSAYILAN:.0f} (VARSAYIM); "
+        arazi = SAHA_ARAZI.get(kod, "engebeli")
+        yaz(f"Olcum yok: k = 1; ERA5 hiz sapmasi sigma_v = %{100*SIGMA_V_ARAZI[arazi]:.0f} ({arazi} arazi, literatur); "
             f"zincirin yildan yila sapmasi Kelmarsh'tan (%{100*scada['k_yil']:.1f})")
     kaynaklar = kaynaklari_kur(kod, scada, g, cv)
     yaz(f"Kullanilabilirlik kaybi (SCADA{'' if kod == 'kelmarsh' else ', Kelmarsh’tan aktarildi'}): "
         f"ort %{100*scada['L']:.1f}, yildan yila std %{100*scada['L_yil']:.1f}, ortalamanin belirsizligi "
-        f"%{100*scada['L_sis']:.1f}; elektrik %{100*ELEKTRIK[0]:.1f} +- %{100*ELEKTRIK[1]:.1f} (VARSAYIM)")
+        f"%{100*scada['L_sis']:.1f}; elektrik %{100*ELEKTRIK[0]:.1f} +- %{100*ELEKTRIK[1]:.1f} (literatur tipik degeri)")
 
     s_sis = {k_: sigmalar(*v_)[0] for k_, v_ in kaynaklar.items()}
     s_yil = {k_: sigmalar(*v_)[1] for k_, v_ in kaynaklar.items()}
@@ -235,8 +245,8 @@ def main():
     scada = scada_istatistikleri()
     sonuclar = {k: saha_analizi(k, scada, rng, yaz) for k in A2.SAHALAR}
     grafik(sonuclar, rng)
-    yaz("\nNot: P50/P90 net uretim (kalibrasyon, kullanilabilirlik ve elektrik kaybi dahil). VARSAYIM "
-        "isaretli degerler kaynakla dogrulanacak.")
+    yaz("\nNot: P50/P90 net uretim (kalibrasyon, kullanilabilirlik ve elektrik kaybi dahil). Hava "
+        "yogunlugu duzeltmesi test edildi, AEP etkisi < %0,1 -> uygulanmadi.")
     (CIKTI / "ozet.txt").write_text("\n".join(rapor), encoding="utf-8")
     print(f"\nCiktilar: {CIKTI}/")
 

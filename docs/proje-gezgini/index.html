@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitirme Proje Gezgini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical lab notebook the team and advisor read together, dense and exact
+   IDEA a wind resource assessment report plate: figures with leader callouts, one route of stations
+   PICTURE the project's chain as a route of stations, and in each stage the chart that carries its finding
+   COLOUR white plate, ink, prussian blue for the model, carmine for P90 and risk, grey for history
+   TYPE Literata for titles, Inter for text and figures
+   LAYOUT sticky station rail at left beside one stage at a time; on phones the rail becomes a scrolling row on top */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e9ee);--mut:light-dark(#5a6270,#9aa3b0);--rule:light-dark(#dfe3e8,#2a303a);--pan:light-dark(#f3f5f8,#161a21);--blue:light-dark(#0b4f8a,#6fb0ee);--blue2:light-dark(#8fb3d6,#2f5d88);--red:light-dark(#c1121f,#ff6b72);--grey:light-dark(#8a929e,#7d8693);--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:650;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,46px)}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:14px}
+h3{font-size:21px;margin:34px 0 10px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--blue)}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;padding:14px max(3vw,16px);border-bottom:1px solid var(--rule)}
+.top b{font-family:Literata,serif;font-size:18px}
+.top span{color:var(--mut);font-size:14px}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:22px 10px 30px max(2vw,14px);border-right:1px solid var(--rule)}
+nav h4{margin:18px 0 4px 26px;font:600 13px Inter,sans-serif;color:var(--mut)}
+nav a{position:relative;display:flex;align-items:center;gap:10px;min-height:38px;padding:6px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:15px}
+nav a::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;border:2px solid var(--blue);background:var(--blue)}
+nav a[data-s=kismen]::before{background:var(--bg)}
+nav a[data-s=elendi]::before{border-color:var(--red);background:var(--bg)}
+nav a[data-s=yok]::before{border-color:var(--grey);border-style:dashed;background:var(--bg)}
+nav a:hover{background:var(--pan)}
+nav a[aria-current]{background:var(--pan);font-weight:600}
+nav a:focus-visible,button:focus-visible,label:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.key{margin:22px 0 0 10px;font-size:13px;color:var(--mut);line-height:1.9}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--blue);margin-right:6px;vertical-align:-1px}
+main{padding:28px max(3vw,16px) 60px}
+section{display:none}
+section.on{display:block}
+.lede{font-size:17px;color:var(--ink);max-width:68ch;margin-top:6px}
+.tag{display:inline-block;font-size:13px;padding:2px 9px;border-radius:20px;background:var(--pan);color:var(--mut);margin:0 6px 12px 0}
+.tag.r{color:var(--red)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px;margin:18px 0}
+.card{border:1px solid var(--rule);border-radius:8px;padding:14px 14px 10px;background:var(--bg)}
+.card h4{margin:0 0 4px;font:600 15px Inter,sans-serif}
+.card .sub{font-size:13px;color:var(--mut);margin:0 0 6px}
+.fig{position:relative;min-height:300px}
+.fig.t{min-height:240px}
+.fig.big{min-height:380px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg text.k{fill:var(--ink);font-weight:600}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-top:4px}
+.lg i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin:20px 0}
+.nums div{background:var(--bg);padding:12px 14px}
+.nums b{display:block;font:500 clamp(22px,2.6vw,30px)/1.1 Literata,serif;white-space:nowrap}
+.nums span{font-size:13px;color:var(--mut)}
+.route{display:flex;flex-wrap:wrap;gap:0;margin:22px 0 8px;padding:0;list-style:none}
+.route li{flex:1 1 92px;position:relative;padding:30px 10px 0 0}
+.route li::before{content:"";position:absolute;top:9px;left:0;right:0;height:4px;background:var(--blue)}
+.route li.yok::before{background:repeating-linear-gradient(90deg,var(--grey) 0 8px,transparent 8px 14px)}
+.route li::after{content:"";position:absolute;top:2px;left:0;width:18px;height:18px;border-radius:50%;background:var(--bg);border:4px solid var(--blue)}
+.route li.yok::after{border-color:var(--grey)}
+.route li.kismen::after{border-color:var(--blue);background:var(--blue2)}
+.route a{font-weight:600;color:var(--ink);text-decoration:none;display:block}
+.route a:hover{color:var(--blue)}
+.route small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px 34px}
+.eq{font:15px/1.7 ui-monospace,Menlo,monospace;background:var(--pan);border-radius:8px;padding:12px 16px;overflow-x:auto;white-space:pre;margin:10px 0 16px}
+.note{border-left:3px solid var(--blue);padding:4px 0 4px 14px;margin:16px 0;max-width:72ch}
+.note.r{border-color:var(--red)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0 16px;max-width:72ch}
+.steps li{counter-increment:s;position:relative;padding:0 0 10px 38px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--pan);color:var(--blue);font:600 14px/26px Inter;text-align:center}
+.tw{overflow-x:auto;margin:10px 0 18px}
+table{border-collapse:collapse;font-size:14px;min-width:100%}
+th,td{padding:7px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut);font-size:13px;border-bottom-color:var(--ink)}
+td{font-variant-numeric:tabular-nums}
+tr.hl td{background:color-mix(in srgb,var(--blue) 10%,transparent);font-weight:600}
+td.bad{color:var(--red);font-weight:600}
+td.good{color:var(--ok);font-weight:600}
+.hb{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 4.2em;gap:6px 10px;align-items:center;font-size:14px;margin:8px 0}
+.hb .b{height:16px;border-radius:2px;background:var(--blue)}
+.hb .b.r{background:var(--red)}
+.hb .b.g{background:var(--grey)}
+.hb em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.ctl label,.ctl button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:22px;font:500 14px Inter,sans-serif;color:var(--ink);background:var(--bg);cursor:pointer}
+.ctl input{width:18px;height:18px;accent-color:var(--blue);margin:0}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl i{width:12px;height:12px;border-radius:2px}
+details{margin:14px 0;border:1px solid var(--rule);border-radius:8px;padding:0 14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500}
+details img{max-width:100%;display:block;margin:4px 0 14px;background:#fff;border-radius:4px}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--rule)}
+.pn a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--rule);border-radius:22px;text-decoration:none;color:var(--ink);font-weight:500}
+.pn a:hover{border-color:var(--blue)}
+.foot{color:var(--mut);font-size:13px;margin-top:18px}
+@media(max-width:900px){.wrap{display:block}nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;max-height:none;overflow-x:auto;padding:8px 12px;border-right:0;border-bottom:1px solid var(--rule);background:var(--bg)}nav h4,.key{display:none}nav a{flex:none;white-space:nowrap}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.fig{min-height:250px}.fig.big{min-height:300px}.route li{flex-basis:45%}}
+</style>
+</head>
+<body>
+<header class="top"><b>Rüzgar enerjisi üretim belirsizliği</b><span>GTÜ Endüstri Mühendisliği bitirme projesi · proje gezgini · veriler <code>data/processed</code> çıktılarından (5 Aralık 2026)</span></header>
+<div class="wrap">
+<nav id="nav" aria-label="Aşamalar">
+<h4>Başlangıç</h4>
+<a href="#genel" data-s="tamam">Genel bakış</a>
+<a href="#karsilastir" data-s="tamam">Sürümleri karşılaştır</a>
+<h4>Veri</h4>
+<a href="#veri" data-s="tamam">ERA5 ve NASA</a>
+<a href="#scada" data-s="tamam">Kelmarsh SCADA</a>
+<a href="#guc" data-s="tamam">Güç eğrisi</a>
+<h4>Model</h4>
+<a href="#a1" data-s="kismen">A1 analitik</a>
+<a href="#v1" data-s="tamam">A2 v1 · ARMA</a>
+<a href="#v2" data-s="tamam">A2 v2 · aylık katman</a>
+<a href="#kuyruk" data-s="tamam">Kalın kuyruk</a>
+<a href="#sarima" data-s="elendi">SARIMA denemesi</a>
+<a href="#son" data-s="tamam">Son model</a>
+<h4>Doğrulama</h4>
+<a href="#backtest" data-s="tamam">Backtest</a>
+<a href="#belirsizlik" data-s="tamam">Toplam belirsizlik</a>
+<h4>Sırada</h4>
+<a href="#sirada" data-s="yok">NPV, LCOE ve eksikler</a>
+<div class="key"><i></i>tamamlandı<br><i style="background:var(--bg)"></i>kısmen<br><i style="border-color:var(--red);background:var(--bg)"></i>denendi, elendi<br><i style="border-color:var(--grey);border-style:dashed"></i>henüz yok</div>
+</nav>
+<main>
+
+<section id="v-genel">
+<h1>Kelmarsh için 20 yıllık net P90, P50'nin yalnızca %3,5 altında</h1>
+<p class="lede">Zincirin veri, model, doğrulama ve belirsizlik halkaları iki sahada çalışıyor. Model, görmediği 8 yılın 6'sını P10–P90 aralığında tuttu. Eksik halka, projenin asıl sorusunu cevaplayacak olan NPV/LCOE ve karar adımı.</p>
+<div class="nums">
+<div><b>31.273</b><span>net P50, MWh/yıl (Kelmarsh, 20 yıl)</span></div>
+<div><b>30.191</b><span>net P90, MWh/yıl (20 yıl ortalaması)</span></div>
+<div><b>6 / 8</b><span>SCADA yılı P10–P90 içinde (beklenen 6,4)</span></div>
+<div><b>0,84</b><span>KS p: simülasyon ile geçmiş uyumlu</span></div>
+<div><b>−%20</b><span>ölçümsüz sahada (Hill of Towie) P90</span></div>
+</div>
+<h3>Zincir: nereye kadar geldik</h3>
+<ul class="route">
+<li><a href="#veri">Veri</a><small>ERA5 20 yıl, NASA, 2 saha</small></li>
+<li><a href="#scada">SCADA</a><small>Kelmarsh 2016–2024, ×0,91 düzeltme</small></li>
+<li><a href="#guc">Güç eğrisi</a><small>2017–2024 ampirik</small></li>
+<li><a href="#son">A2 modeli</a><small>5 sürüm, son hali seçildi</small></li>
+<li><a href="#backtest">Doğrulama</a><small>çapraz + SCADA testi</small></li>
+<li><a href="#belirsizlik">Belirsizlik</a><small>1/10/20 yıl P50, P90</small></li>
+<li class="yok"><a href="#sirada">NPV / LCOE</a><small>henüz yok</small></li>
+<li class="yok"><a href="#sirada">Karar</a><small>"P90'da NPV ≥ 0 mı?"</small></li>
+</ul>
+<div class="figs">
+<div class="card"><h4>Aylık katman eklenince P90 2,5 puan aşağı indi</h4><p class="sub">Kelmarsh brüt üretim, P90 / P50 − 1 (%). Kesikli çizgi geçmiş 20 yılın değeri. v1'in yakınlığı tesadüf: oynaklığı geçmişten düşük. 20 yıllık geçmişin −%7,5'i de örnekleme gürültüsü taşıyor.</p><div class="fig" id="f-evo"></div></div>
+<div class="card"><h4>Proje dosya tarihlerine göre</h4><p class="sub">Tarihler script'lerin son değiştirilme günü.</p>
+<ol class="steps">
+<li><b>23 Kasım</b> · ERA5 indirme, G1 veri fizibilitesi, ilk SCADA analizi</li>
+<li><b>25 Kasım</b> · Danışmanın 4 adımı: modeli bul, katsayıları tahmin et, geçmişi açıklıyor mu bak, simüle et</li>
+<li><b>4 Aralık</b> · A2 v1 → v2 → kalın kuyruk → SARIMA → son model; SCADA birleştirme, güç eğrisi, backtest, belirsizlik, A1 kodu</li>
+<li><b>Sırada</b> · A1 çıktıları, NPV/LCOE, karar kuralı, Türkiye sahaları</li>
+</ol></div>
+</div>
+<p class="foot">Ekip: Ozan Karhan, İrem Gökyokuş, Muhammet Emir Mor · Danışman: Dr. Öğr. Üyesi Kemal Dinçer Dingeç</p>
+</section>
+
+<section id="v-karsilastir">
+<h2>Sürümler arasındaki fark yıllık üretimin kuyruğunda</h2>
+<p class="lede">Tüm A2 sürümleri ortalamayı (~34.700 MWh) neredeyse aynı tutturuyor. Fark, kötü yılların ne sıklıkla geldiğinde. v1 yılları birbirine fazla benzer üretiyor (CV %5,8). Aylık katmandan sonra oynaklık geçmişle eşleşiyor (%7,5). SARIMA ise oynaklığı ikiye katladı.</p>
+<div class="ctl" id="c-sel"></div>
+<div class="card"><h4>Simüle edilen 1000 yılın yıllık üretim dağılımı</h4><p class="sub">Kelmarsh brüt AEP, MWh. Alttaki çentikler geçmiş 20 yılın (ERA5) gerçek değerleri.</p><div class="fig big" id="f-cmp"></div><div class="lg" id="l-cmp"></div></div>
+<h3>Özet tablo</h3>
+<div class="tw" id="t-cmp"></div>
+<h3>P90 / P50 − 1: geçmişe yakınlık</h3>
+<div id="b-cmp"></div>
+<p class="note">Geçmişin −%7,5'i yalnızca 20 yıldan hesaplandığı için kendisi de belirsiz. Bu yüzden ölçüt "−%7,5'i tam tutturmak" değil. Doğru ölçüt, geçmiş yılların kaçının P90 altında kaldığı (son modelde 2/20, beklenen 2) ve KS testi (p = 0,84).</p>
+</section>
+
+<section id="v-veri">
+<h2>ERA5, NASA POWER'dan sistematik olarak düşük hız veriyor</h2>
+<p class="lede">İki İngiliz sahası (Kelmarsh ve Hill of Towie) için 2005–2024 arası 175.320 saatlik ERA5 verisi indirildi. Hız, yön, kayma katsayısı α ve hava yoğunluğu hesaplandı. NASA POWER (MERRA-2) ile kıyaslandığında 50 m'de ERA5, Kelmarsh'ta 0,78, Hill of Towie'de 1,52 m/s daha düşük. Hangisinin doğru olduğunu ancak gerçek ölçüm söyleyebilirdi, bu yüzden SCADA'ya geçildi.</p>
+<div class="ctl" id="c-saha"><button data-k="kelmarsh" aria-pressed="true">Kelmarsh</button><button data-k="hill_of_towie" aria-pressed="false">Hill of Towie</button></div>
+<div class="figs">
+<div class="card"><h4>Yıllık ortalama hız</h4><p class="sub">m/s. ERA5 100 m ve 50 m, NASA POWER 50 m.</p><div class="fig" id="f-yil"></div><div class="lg"><span><i style="background:var(--blue)"></i>ERA5 100 m</span><span><i style="background:var(--blue2)"></i>ERA5 50 m</span><span><i style="background:var(--red)"></i>NASA 50 m</span></div></div>
+<div class="card"><h4>100 m hız dağılımı ve Weibull eğrisi</h4><p class="sub">Saat sayısı, 0,5 m/s aralıklar.</p><div class="fig" id="f-hist"></div></div>
+<div class="card"><h4>Mevsim döngüsü</h4><p class="sub">Ay ortalaması, 100 m ve 10 m (m/s). Kış rüzgarlı, yaz sakin.</p><div class="fig t" id="f-ay"></div></div>
+<div class="card"><h4>Günlük döngü</h4><p class="sub">Saat (UTC) ortalaması. 100 m'de gece, 10 m'de öğleden sonra tepe yapıyor.</p><div class="fig t" id="f-saat"></div></div>
+<div class="card"><h4>Enerjinin geldiği yön</h4><p class="sub">30° dilimler; v³ ağırlıklı pay.</p><div class="fig" id="f-gul"></div></div>
+</div>
+<h3>G1 veri fizibilitesi özeti</h3>
+<div class="tw" id="t-g1"></div>
+<p class="note">Script'te Bandırma ve Karaburun gibi Türkiye sahaları da tanımlı (<code>g1_veri_fizibilite.py --sahalar bandirma karaburun</code>). Bu sahalar henüz işlenmemiş.</p>
+</section>
+
+<section id="v-scada">
+<h2>Gerçek ölçüm ERA5'i doğruladı: hızlar ×0,91, korelasyon 0,91</h2>
+<p class="lede">Kelmarsh'taki 6 Senvion MM92 türbininin (2,05 MW, göbek 68,5–78,5 m) 10 dakikalık SCADA kayıtları okundu, temizlendi ve 2016–2024 için saatlik tek dosyaya indirildi. Nasel hızı, göbeğe taşınmış ERA5 ile karşılaştırıldı. Sonuç: ERA5 hızı ortalama 0,57 m/s yüksek, oran 0,909. Bu oran bütün modellerde kullanılıyor.</p>
+<div class="figs">
+<div class="card"><h4>ERA5 ile SCADA nasel hızı, 2016</h4><p class="sub">Saatlik; 5.713 saatten 900 örnek. Kesikli çizgi 1:1, mavi çizgi ×0,91.</p><div class="fig big" id="f-sac"></div></div>
+<div class="card"><h4>Santral net üretimi ve kayıplar</h4><p class="sub">MWh/yıl. 2016 eksik yıl (veriler Ocak başından değil, kayıt oranı düşük).</p><div class="fig big" id="f-uretim"></div><div class="lg"><span><i style="background:var(--blue)"></i>net üretim</span><span><i style="background:var(--red)"></i>kayıp (duruş + kısıntı)</span></div></div>
+</div>
+<h3>Yıllık SCADA özeti</h3>
+<div class="tw" id="t-scada"></div>
+<div class="note r"><b>Veri sorunu çözüldü:</b> 2023 ve 2024 Turbine_Data dosyalarında (~2,9 GB/türbin) yıl ~41 kez tekrar ediyor. Her zaman damgasının yalnızca bir kopyası dolu, gerisi NaN (Greenbyte dışa aktarma hatası). <code>kelmarsh_scada_birlestir.py</code> bu satırları pandas'a vermeden eliyor. Klasörün 39 GB olmasının nedeni bu dosyalar.</div>
+<h3>Türbin bazında 2016</h3>
+<div class="tw" id="t-turbin"></div>
+</section>
+
+<section id="v-guc">
+<h2>2016 güç eğrisi düşük kaldı; referans 2017–2024'ten kuruldu</h2>
+<p class="lede">Normal çalışma kayıtlarından (kayıp ≤ 0,5 kWh, güç > −50 kW) 0,5 m/s kutularla ampirik güç eğrisi çıkarıldı. İlk işletme yılı olan 2016'da türbinler 12–16 m/s'de nominal 2050 kW'a ulaşmıyor (~1960 kW), 9–11 m/s'de de %3–6 düşük kalıyor. Bunun nedeni devreye alma ve güç sınırlaması. Referans eğri bu yüzden olgun yıllardan kuruldu.</p>
+<div class="ctl" id="c-yil"></div>
+<div class="card"><h4>Türbin başı ortalama güç, kW</h4><p class="sub">Nasel hızına göre. Mavi kalın: referans (2017–2024), kırmızı: 2016; seçili yıllar ince çizgi.</p><div class="fig big" id="f-guc"></div></div>
+<div class="figs">
+<div class="card"><h4>Referans ile 2016 arasındaki fark</h4><p class="sub">(2016 − referans) / referans, %; 4 m/s üstü.</p><div class="fig t" id="f-gucfark"></div></div>
+<div class="card"><h4>Not</h4><p>Yıldan yıla eğride ~%2'lik bir sola kayma da görülüyor. Bu, nasel anemometresinin zamanla kaymasıyla tutarlı. Kalibrasyon katsayısı k'nın yıldan yıla oynamasının (2018'de 0,997) bir kısmı buradan geliyor olabilir.</p><p>Eğri 4 m/s civarında üretime başlıyor, ~12 m/s'de nominale çıkıyor. Kübik bölgedeki %1'lik hız hatası, üretimde ~%2'lik hataya dönüşüyor (<a href="#belirsizlik">duyarlılık</a>).</p></div>
+</div>
+</section>
+
+<section id="v-a1">
+<h2>A1: sektörün klasik yöntemi, karşılaştırma için kodlandı</h2>
+<span class="tag r">kod hazır · çıktı klasörü (data/processed/a1) henüz yok</span>
+<p class="lede">A1, A2'nin yarışacağı taban çizgisi. Hız dağılımı tek bir Weibull ile özetlenir, üretim bir integralle hesaplanır, belirsizlik de formülle birleştirilir. Zaman yapısı (saatlik hafıza, rampalar, aylık anomaliler) yoktur.</p>
+<ol class="steps">
+<li>Göbek yüksekliğindeki saatlik hıza Weibull uydurulur: yıllık tek Weibull ya da mevsimsellik için 12 aylık Weibull.</li>
+<li>Brüt AEP = Σ<sub>ay</sub> saat<sub>ay</sub> · ∫ P(v) f<sub>ay</sub>(v) dv. A2 ile aynı güç eğrisi kullanılır.</li>
+<li>Hava şansı: σ<sub>IAV</sub> = yıllık ortalama hız CV'si × enerjinin hıza duyarlılığı. Duyarlılık, Weibull c %1 artırılarak bulunur.</li>
+<li>Diğer kaynaklar A2 ile aynı tanımlardan gelir ve analitik olarak birleştirilir.</li>
+</ol>
+<div class="eq">P90_N = P50 · (1 − 1,2816 · √( (σ_IAV² + Σσ_yıllık²) / N + Σσ_sistematik² ))</div>
+<h3>Analitik formül ile Monte Carlo şimdiden yan yana</h3>
+<p><code>a2_belirsizlik.py</code> aynı analitik birleştirmeyi kontrol olarak hesaplıyor. Kelmarsh'ta fark yarım puanın altında, yani belirsizlik birleştirmesi tutarlı. A1'in asıl farkı hava şansını Weibull'dan mı yoksa A2 simülasyonundan mı aldığında ortaya çıkacak. Bunun için <code>python3 a1_model.py</code> çalıştırılmalı.</p>
+<div class="tw" id="t-a1"></div>
+</section>
+
+<section id="v-v1">
+<h2>v1: saatlik ARMA geçmişin hafızasını yakaladı ama yılları fazla benzer üretti</h2>
+<p class="lede">Danışmanın 25 Kasım'daki dört adımı, Kelmarsh'ın 20 yıllık saatlik verisine uygulandı. Simülasyon ortalama hızı (6,29 m/s) ve Weibull şeklini tutturdu. Ancak yıllık üretimin oynaklığı geçmişte %7,5 iken simülasyonda %5,8 kaldı. Bu yüzden P90 iyimser çıktı.</p>
+<ol class="steps">
+<li><b>Modeli bul.</b> Karekök dönüşümü uygulandı (Box-Cox λ = 0,62, karekök 0,5'e yakın); çarpıklık 0,55'ten −0,19'a indi. Sin/cos terimleri varyansın %7,3'ünü açıklıyor, gerisi rastgele.</li>
+<li><b>Durağanlık.</b> ADF −20,8 (p ≈ 0) ve KPSS 0,335 (p = 0,1): seri durağan, d = 0. Yani ARIMA(p,0,q) = ARMA(p,q).</li>
+<li><b>Katsayıları tahmin et.</b> Son 43.800 saatte 12 aday denendi ve BIC ile ARMA(3,2) seçildi. AR [0,446, 0,670, −0,180], MA [0,897, 0,107].</li>
+<li><b>Geçmişi açıklıyor mu?</b> Artık ACF en fazla 0,068. Ljung-Box anlamlı çıkıyor, ancak 175 bin gözlemde çok küçük sapmalar bile anlamlı bulunur. Artıklar kalın kuyruklu (fazla basıklık 11,2).</li>
+<li><b>Simüle et.</b> 1000 yıl × 8760 saat üretildi, sonra güç eğrisi uygulanıp AEP ve P50/P90 hesaplandı.</li>
+</ol>
+<div class="figs">
+<div class="card"><h4>Hafıza (ACF): 1 saatte tamam, 48 saatte zayıf</h4><p class="sub">Hızın kendi geçmişiyle korelasyonu.</p><div class="fig t" id="f-acf1"></div><div class="lg"><span><i style="background:var(--grey)"></i>geçmiş</span><span><i style="background:var(--blue)"></i>v1 simülasyon</span></div></div>
+<div class="card"><h4>BIC ile model seçimi</h4><p class="sub">En iyiye göre BIC farkı; 0 = seçilen ARMA(3,2). Uzun çubuklar ölçeği aşıyor.</p><div id="b-bic"></div></div>
+</div>
+<h3>Geçmiş ile simülasyon</h3>
+<div class="tw" id="t-v1"></div>
+<p class="note r">Bulgu: saatlik ARMA'nın hafızası 2–3 gün. "Rüzgarlı ay / sakin ay" farkını üretemiyor, bu yüzden yıllar birbirine fazla benziyor (AEP CV %5,8, geçmiş %7,5). Çözüm v2'deki aylık katman.</p>
+<details><summary>Orijinal grafikler (a2_kontrol.png, a2_acf_pacf.png)</summary><img src="grafik/v1_kontrol.png" alt="v1 kontrol grafiği" loading="lazy"><img src="grafik/v1_acf.png" alt="v1 ACF ve PACF" loading="lazy"></details>
+</section>
+
+<section id="v-v2">
+<h2>v2: aylık anomali katmanı yıllar arası oynaklığı geri getirdi</h2>
+<p class="lede">Modele ikinci bir katman eklendi: her ay, ortalamadan ne kadar rüzgarlı ya da sakin olduğunu gösteren tek bir sayı alıyor. Böylece AEP CV'si %7,5 ile geçmişe eşitlendi. Kantil eşleme de ortalama üretimdeki −%1,5'lik sapmayı −%0,4'e indirdi.</p>
+<div class="eq">x_t = m(t)  +  a_ay(t)  +  s(t) · z_t
+       │        │           └ saatlik ARIMA(2,0,1): saatten saate dalgalanma
+       │        └ aylık anomali: ay içinde sabit, takvim ayına göre oynaklık
+       └ deterministik sin/cos: ortalama bir yılın döngüsü</div>
+<div class="cols">
+<div><h3>Aylar birbirinden bağımsız</h3><p>240 aylık anomalinin ACF'si 1 ayda −0,009, 12 ayda +0,069. BIC en basit modeli, ARIMA(0,0,0)'ı, yani beyaz gürültüyü seçti. Önemli sonucu şu: simülasyondaki yıllar birbirinden bağımsız. <a href="#belirsizlik">Belirsizlik</a> adımı bu varsayıma dayanıyor.</p></div>
+<div><h3>Çift sayma düzeltmesi</h3><p>Saatlik ARIMA da kendi başına biraz aylık oynama üretiyor. Bu düzeltme yapılmasaydı oynaklık iki kez sayılırdı. Aylık katmanın varyansından, saatlik modelin ürettiği kadarı düşüldü. Yaz aylarında aylık katmana çok az pay kalıyor.</p></div>
+</div>
+<div class="figs">
+<div class="card"><h4>Aylık oynaklığın paylaşımı</h4><p class="sub">Karekök-hız birimi, takvim ayına göre std.</p><div class="fig" id="f-cift"></div><div class="lg"><span><i style="background:var(--grey)"></i>gözlenen aylık std</span><span><i style="background:var(--blue2)"></i>saatlik modelin ürettiği</span><span><i style="background:var(--blue)"></i>aylık katmana kalan</span></div></div>
+<div class="card"><h4>Kantil eşleme: neden gerekli</h4><p class="sub">Saatlik kalan z normal değil (çarpıklık −0,33). Normal varsaymak ortalama üretimi düşürüyordu.</p><div id="b-kantil"></div><p style="font-size:14px;color:var(--mut)">ARIMA, z'nin normal skoru g = Φ⁻¹(F(z)) üzerinde kuruluyor. Simülasyonda g, gerçek z kantillerine geri çevriliyor; bir tercüme tablosu gibi çalışıyor.</p></div>
+</div>
+<h3>v1 ile v2 ve geçmiş</h3>
+<div class="tw" id="t-v2"></div>
+<details><summary>Orijinal grafik (a2v2_kontrol.png)</summary><img src="grafik/v2_kontrol.png" alt="v2 kontrol grafiği" loading="lazy"></details>
+</section>
+
+<section id="v-kuyruk">
+<h2>Blok bootstrap, rampaların hem büyüklüğünü hem kümelenmesini korudu</h2>
+<p class="lede">ARIMA(2,0,1) inovasyonları ("her saatin zar atışı") normal değil: fazla basıklık 7,85. Ayrıca kümeleniyorlar: büyük sıçramalar bir arada geliyor (|e| ACF 1 saatte 0,32). Üç seçenek aynı aylık rastgele sayılarla adil biçimde karşılaştırıldı.</p>
+<div class="cols">
+<p><b>Normal:</b> e ~ N(0, σ²). Kuyruk ince, kümelenme yok. Ani hız değişimlerinin basıklığı 0,44; geçmişte 4,68.</p>
+<p><b>Bootstrap:</b> e, gerçek artıklardan tek tek çekiliyor. Kuyruk doğru (hatta fazla, 6,78), ama kümelenme kayboluyor.</p>
+<p><b>Blok bootstrap:</b> gerçek artıklar 1 haftalık bloklar halinde çekiliyor. Hem kuyruk (4,92) hem kümelenme (0,345, geçmiş 0,347) korunuyor. <b>Seçilen bu.</b></p>
+</div>
+<div class="figs">
+<div class="card"><h4>Saatlik hız değişiminin fazla basıklığı</h4><p class="sub">Rampaların kuyruğu. Gri: geçmiş.</p><div id="b-kurt"></div></div>
+<div class="card"><h4>|değişim| ACF 1 saat (kümelenme)</h4><p class="sub">Büyük değişimler arka arkaya geliyor mu?</p><div id="b-kum"></div></div>
+</div>
+<div class="tw" id="t-kuyruk"></div>
+<p class="note">Üretim tarafında fark küçük: P90 31.481'den 31.194 MWh'ye iniyor (−%0,9). Kuyruk seçimi asıl olarak rampa ve kısa vadeli dinamik için önemli. P90 üzerindeki etkisi aylık katmanınkinden çok daha az.</p>
+<details><summary>Orijinal grafik (a2_kuyruk_kontrol.png)</summary><img src="grafik/kuyruk.png" alt="kuyruk kontrol grafiği" loading="lazy"></details>
+</section>
+
+<section id="v-sarima">
+<h2>SARIMA'nın mevsimsel kökleri birbirini götürdü, model elendi</h2>
+<span class="tag r">denendi, elendi</span>
+<p class="lede">Soru şuydu: günlük döngü sin/cos ile mi modellenmeli, yoksa SARIMA'nın 24 saatlik mevsimsel terimiyle mi? SARIMA artık ACF'sini düzeltti (24 saatte 0,089'dan 0,047'ye). Ama mevsimsel AR = 1,0 ve MA = −0,994 çıktı. Bu ikisi birbirini neredeyse götürüyor, birim köke yakın. Sonuç olarak yıllık üretim oynaklığı %19'a çıktı ve P90 −%24'e düştü. Bu gerçekçi değil.</p>
+<div class="figs">
+<div class="card"><h4>AEP CV: geçmiş %7,5</h4><div id="b-sar1"></div></div>
+<div class="card"><h4>P90 / P50 − 1 (%): geçmiş −7,5</h4><div id="b-sar2"></div></div>
+</div>
+<div class="tw" id="t-sarima"></div>
+<p class="note">Karar: mevsimsellik deterministik kalsın (sin/cos). Son modelde bu not açıkça yazılı. Modeller son 2 yıl (17.520 saat) üzerinde kuruldu, çünkü SARIMA 30–40 kat yavaş.</p>
+<details><summary>Orijinal grafik (a2_sarima_gunluk_profil.png)</summary><img src="grafik/sarima.png" alt="SARIMA günlük profil" loading="lazy"></details>
+</section>
+
+<section id="v-son">
+<h2>Son model iki sahada geçmişi istatistiksel olarak ayırt edilemez biçimde üretiyor</h2>
+<p class="lede">Bütün denemelerin seçilen parçaları <code>a2_model.py</code>'de birleşti: karekök, sin/cos, aylık katman ARIMA(0,0,0), normal skor üzerinde saatlik ARIMA, 1 haftalık blok bootstrap, kantil eşleme ve çift sayma düzeltmesi. Kelmarsh'ta 26 saniyede çalışıyor.</p>
+<div class="ctl" id="c-son"><button data-k="kelmarsh" aria-pressed="true">Kelmarsh · 6 × Senvion MM92</button><button data-k="hill_of_towie" aria-pressed="false">Hill of Towie · 21 × Siemens SWT-2.3</button></div>
+<div class="nums" id="n-son"></div>
+<div class="figs">
+<div class="card"><h4>Simülasyon (1000 yıl) ve geçmiş 20 yıl</h4><p class="sub">Brüt AEP, MWh. Çentikler geçmiş yıllar; kırmızı P90, mavi P50.</p><div class="fig big" id="f-son"></div></div>
+<div class="card"><h4>Simülasyon / geçmiş oranı</h4><p class="sub">1'e yakınlık; %10'dan fazla sapan kırmızı.</p><div id="b-son"></div></div>
+</div>
+<div class="tw" id="t-son"></div>
+<p class="note">En büyük sapma 48 saatlik ACF'de (0,77 kat): model iki günlük hafızayı biraz kısa tutuyor. Üretim ölçütlerine etkisi küçük (ortalama AEP −%0,6, CV 1,00 kat). Kelmarsh'ta geçmişin en kötü yılı 2010 (29.224 MWh); simülasyonda bu kadar kötü yıl oranı %1,7.</p>
+<details><summary>Orijinal grafikler (kontrol.png, iki saha)</summary><img src="grafik/son_kelmarsh.png" alt="Kelmarsh kontrol" loading="lazy"><img src="grafik/son_hot.png" alt="Hill of Towie kontrol" loading="lazy"></details>
+</section>
+
+<section id="v-backtest">
+<h2>Model, görmediği yılların gerçek üretimini %2,3 farkla tahmin etti</h2>
+<p class="lede">İki test yapıldı. (A) Zamanda 2 katlı çapraz doğrulama: 10 yılla kur, öbür 10 yılı tahmin et. (B) Kelmarsh'ın gerçek net üretimi: yalnızca 2005–2014 rüzgarı ve 2016 kalibrasyonuyla 2017–2024 tahmin edildi; tamamen örneklem dışı.</p>
+<div class="card"><h4>B) Kelmarsh 2017–2024: tahmin aralığı ve gerçek net üretim</h4><p class="sub">MWh. Bant P90–P10, çizgi P50, nokta gerçek (aralık dışıysa kırmızı), halka hindcast (hava biliniyor).</p><div class="fig big" id="f-bt"></div></div>
+<div class="nums">
+<div><b>6 / 8</b><span>P10–P90 içinde (beklenen 6,4)</span></div>
+<div><b>1 / 8</b><span>P90 altında: 2021 (beklenen 0,8)</span></div>
+<div><b>+%2,3</b><span>ort. P50 farkı (iyimser)</span></div>
+<div><b>%+0,6 ± 2,3</b><span>hindcast hatası: zincirin kendi hatası</span></div>
+<div><b>0,65</b><span>PIT KS p (40 test yılı)</span></div>
+</div>
+<h3>Backtest varsayımları düzeltti</h3>
+<div class="figs">
+<div class="card"><h4>Kalibrasyon katsayısı k (gerçek brüt / tahmin)</h4><p class="sub">Kesikli: eski varsayım 0,934; mavi: SCADA ortalaması 0,948.</p><div class="fig t" id="f-k"></div></div>
+<div class="card"><h4>Kullanılabilirlik kaybı, %</h4><p class="sub">Kesikli: eski varsayım %1,5; mavi: SCADA ortalaması %3,4.</p><div class="fig t" id="f-kayip"></div></div>
+</div>
+<p class="note r">Kayıp varsayımı (%1,5 ± 1,0) gerçeğin yarısından azdı (%3,4 ± 2,3). <code>a2_belirsizlik.py</code> artık bu değerleri SCADA'dan alıyor.</p>
+<h3>A) Çapraz doğrulama, iki saha</h3>
+<p>Beklenen: aralıkta 0,80, P90 altında 0,10. CRPS düşükse iyi. Taban yöntemler: eğitim yıllarının kendi 10 değeri ve normal dağılım.</p>
+<div class="tw" id="t-btm"></div>
+<p class="note r">Dürüst not: Kelmarsh'ta A2, basit normal dağılımla aynı CRPS'yi veriyor. Hill of Towie'de ise biraz daha kötü (5.828 / 5.699) ve aralıkta kalma oranı 0,60. Yalnızca 20 test yılı olduğu için fark istatistiksel olarak zayıf. Yine de jüri "neden bu kadar karmaşık model?" diye sorabilir. Cevap A2'nin saatlik yapısında: rampa, kümelenme ve aylık dinamik normal dağılımda yok. Bunlar NPV'de saatlik fiyatla çarpıldığında önem kazanacak.</p>
+<div class="tw" id="t-bts"></div>
+<details><summary>Orijinal grafik (backtest.png)</summary><img src="grafik/backtest.png" alt="backtest grafiği" loading="lazy"></details>
+</section>
+
+<section id="v-belirsizlik">
+<h2>Ölçüm varsa belirsizlik küçük; yoksa ERA5 hız hatası her şeyi yutuyor</h2>
+<p class="lede">Hava şansının üstüne dört kaynak daha eklendi. Bazı etkiler her yıl yeniden çekiliyor, ufuk uzadıkça ortalaması küçülüyor (~1/√N). Bazıları ise proje boyunca sabit kalıyor ve küçülmüyor. Kelmarsh'ta 20 yıllık P90 −%3,5. Ölçümü olmayan Hill of Towie'de −%20,2. Türkiye sahaları da ölçümsüz olacağı için bu fark doğrudan proje sonucunu belirliyor.</p>
+<div class="ctl" id="c-bel"><button data-k="kelmarsh" aria-pressed="true">Kelmarsh (SCADA ile)</button><button data-k="hill_of_towie" aria-pressed="false">Hill of Towie (ölçümsüz)</button></div>
+<div class="figs">
+<div class="card"><h4>20 yıllık ortalamada belirsizlik kaynakları</h4><p class="sub">1σ, enerji %.</p><div id="b-kay"></div></div>
+<div class="card"><h4>Ufuk uzadıkça P90 / P50 − 1</h4><p class="sub">%. Gri: yalnız hava şansı; kırmızı: toplam.</p><div id="b-ufuk"></div></div>
+</div>
+<div class="nums" id="n-bel"></div>
+<h3>Kaynaklar: sistematik ve yıldan yıla</h3>
+<div class="tw" id="t-kay"></div>
+<h3>P50 ve P90, 1 / 10 / 20 yıl</h3>
+<div class="tw" id="t-ufuk"></div>
+<h3>Ölçümsüz sahada ERA5 hız hatası (σ_v) varsayımı</h3>
+<p>Hız %1 değişince üretim ~%2,1–2,2 değişiyor; güç eğrisinin kübik bölgesi hatayı ikiye katlıyor. σ_v = %7 varsayımı (VARSAYIM etiketli) P90'ı −%20'ye götürüyor. Bir ölçüm kampanyası σ_v'yi %3'e indirirse P90 −%9'a çıkar. Bu, ölçümün parasal değerini NPV'de göstermek için iyi bir argüman.</p>
+<div class="card"><h4>σ_v → 20 yıllık P90 / P50 − 1</h4><div id="b-sig"></div></div>
+<details><summary>Orijinal grafik (belirsizlik.png)</summary><img src="grafik/belirsizlik.png" alt="belirsizlik grafiği" loading="lazy"></details>
+</section>
+
+<section id="v-sirada">
+<h2>Zincirin son iki halkası eksik: para ve karar</h2>
+<p class="lede">README'deki amaç "P90 senaryosunda NPV ≥ 0 mı?" sorusuyla saha–türbin ön fizibilite kararı vermek. Şu an elde 1, 10 ve 20 yıllık net P50 ile P90 var. Bunların paraya çevrilmesi gerekiyor.</p>
+<h3>Yapılacaklar</h3>
+<ol class="steps">
+<li><b>NPV / LCOE modülü.</b> Girdiler: CAPEX (€/kW), OPEX, iskonto oranı, tarife ya da fiyat, ömür. Her simüle proje ömrü için NPV hesaplanıp NPV dağılımı ve P90 NPV elde edilecek. LCOE = Σ maliyet indirgenmiş / Σ üretim indirgenmiş.</li>
+<li><b>Karar kuralı.</b> P90 NPV ≥ 0 ise "git". Ayrıca başa baş fiyat, ölçüm kampanyasının değeri (σ_v %7 → %3) ve türbin seçenekleri karşılaştırılacak.</li>
+<li><b>A1'i çalıştır.</b> <code>python3 a1_model.py</code> ile analitik yöntemin sonuçlarını üret, A2 ile tablo hâlinde karşılaştır. Raporda yöntem karşılaştırmasının dayanağı bu olacak.</li>
+<li><b>VARSAYIM değerlerini kaynakla doğrula.</b> Elektrik kaybı %1,5 ± 0,5 ve ERA5 hız sapması σ_v = %7 için literatür kaynağı bulunmalı.</li>
+<li><b>Türkiye sahaları.</b> Bandırma ve Karaburun script'te tanımlı. ERA5 indir, A2 ve belirsizlik zincirini çalıştır.</li>
+<li><b>Hill of Towie backtest'ini incele.</b> Aralıkta kalma 0,60; P50 −%1,4 sapmalı. Nedeni araştırılmalı: saha 21 türbinli, iz kaybı ve ERA5 çözünürlüğü olası adaylar.</li>
+</ol>
+<h3>Teknik notlar</h3>
+<ul>
+<li>Proje klasörü 39 GB. Büyük kısmı tekrar eden 2023–2024 SCADA dosyaları. Ara sonuçlar <code>kelmarsh_scada_ara/</code>'da olduğundan ham dosyalar arşivlenebilir.</li>
+<li>Bu Mac'te Xcode komut satırı araçları kurulu değil, <code>git</code> çalışmıyor. Repoya push için <code>xcode-select --install</code> gerekli.</li>
+<li>Bu sayfanın verisi <code>docs/proje-gezgini/veri_cikar.py</code> ile yeniden üretilebilir.</li>
+</ul>
+</section>
+
+<div class="pn"><a id="prev" href="#genel">← </a><a id="next" href="#genel"> →</a></div>
+</main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const nf=(x,d=0)=>x==null||isNaN(x)?'–':Number(x).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V0=[...document.querySelectorAll('nav a')].map(a=>a.getAttribute('href').slice(1));
+let D=null;const figs={};const ros={};
+const ticks=(a,b,n=5)=>{const s=(b-a)/n,p=10**Math.floor(Math.log10(s)),m=[1,2,2.5,5,10].find(x=>x*p>=s)*p,o=[];for(let v=Math.ceil(a/m)*m;v<=b+1e-9;v+=m)o.push(+v.toFixed(10));return o};
+function plot(id,f){figs[id]=f;const el=document.getElementById(id);if(!el)return;if(!ros[id]){ros[id]=new ResizeObserver(()=>draw(id));ros[id].observe(el)}draw(id)}
+function draw(id){const el=document.getElementById(id);if(!el||!D||!el.clientWidth)return;const W=el.clientWidth,H=el.clientHeight;el.innerHTML='<svg role="img">'+figs[id](W,H)+'</svg>'}
+function axes(W,H,xd,yd,o={}){const m={l:o.l??54,r:o.r??16,t:o.t??12,b:o.b??34};const sx=v=>m.l+(v-xd[0])/(xd[1]-xd[0])*(W-m.l-m.r),sy=v=>H-m.b-(v-yd[0])/(yd[1]-yd[0])*(H-m.t-m.b);let g='';const yt=ticks(yd[0],yd[1],o.yn||5);yt.forEach(v=>{g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--rule)"/><text x="${m.l-8}" y="${sy(v)+4}" text-anchor="end">${(o.yf||nf)(v)}</text>`});let xt=o.xt||ticks(xd[0],xd[1],W<520?4:7);if(W<520&&o.xt&&xt.length>6)xt=xt.filter((_,i)=>i%2==0);xt.forEach(v=>{g+=`<text x="${sx(v)}" y="${H-m.b+18}" text-anchor="middle">${(o.xf||nf)(v)}</text>`});g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}" stroke="var(--ink)"/>`;if(o.yl)g+=`<text x="${m.l}" y="${m.t-2}" class="k" font-size="12">${o.yl}</text>`;return{sx,sy,g,m}}
+const path=(xs,ys,sx,sy)=>xs.map((x,i)=>ys[i]==null?'':`${i&&ys[i-1]!=null?'L':'M'}${sx(x).toFixed(1)},${sy(ys[i]).toFixed(1)}`).join('');
+const line=(xs,ys,sx,sy,c,w=2,da='')=>`<path d="${path(xs,ys,sx,sy)}" fill="none" stroke="${c}" stroke-width="${w}" ${da?`stroke-dasharray="${da}"`:''} stroke-linejoin="round"/>`;
+const tab=k=>D[k];
+const rowv=(k,lab,ci)=>{const r=D[k].sat.find(r=>r[0]===lab);return r?r[ci]:null};
+const LAB={aralikta:'P10–P90 içinde',p90_alti:'P90 altında',crps:'CRPS',ort_fark:'ort. fark %',kat:'Kat',yontem:'Yöntem',saha:'Saha',gercek_net:'Gerçek net',hindcast:'Hindcast',hindcast_hata_pct:'Hindcast hata %',enerji_MWh:'Net MWh',kayip_MWh:'Kayıp MWh',kisinti_MWh:'Kısıntı MWh',hiz_veri_orani:'Hız veri oranı',ort_hiz:'Ort. hız',CF_net:'CF net',CF_brut:'CF brüt',kayip_orani:'Kayıp oranı',kayit:'Kayıt',kayit_orani:'Kayıt oranı',durus_MWh:'Duruş MWh',kapasite_faktoru:'CF',gobek_m:'Göbek m',sistematik:'Sistematik %','yildan yila':'Yıldan yıla %','20 yillik ortalamada':'20 yıl ort. %'};
+function table(id,k,o={}){const el=document.getElementById(id);if(!el)return;const t=D[k];let cols=o.cols||t.kol.map((_,i)=>i);const idx=t.sat[0].length>t.kol.length;const heads=o.h||[(idx?(o.h0||''):null),...t.kol].filter(x=>x!==null);const cells=r=>(idx?r:r);let h='<table><thead><tr>'+(o.cols?o.cols.map(i=>heads[i]):heads).map(x=>`<th>${esc(LAB[x]||x)}</th>`).join('')+'</tr></thead><tbody>';t.sat.forEach((r,ri)=>{if(o.skip&&o.skip(r))return;const cs=o.cols?o.cols.map(i=>r[i]):r;h+=`<tr class="${o.hl&&o.hl(r)?'hl':''}">`+cs.map((v,ci)=>{const f=o.f&&o.f[ci];const cl=o.cl?o.cl(v,ci,r):'';return`<td class="${cl}">${typeof v==='number'?(f?f(v):Math.abs(v)>=1000?nf(v):Math.abs(v)>=100?nf(v,1):nf(v,3)):esc(LAB[v]||v)}</td>`}).join('')+'</tr>'});el.innerHTML=h+'</tbody></table>'}
+const pct=v=>nf(v*100,1);
+function bars(id,rows,o={}){const el=document.getElementById(id);if(!el)return;const mx=o.max||Math.max(...rows.map(r=>Math.abs(r[1])));el.innerHTML=rows.map(r=>`<div class="hb"><span>${esc(r[0])}</span><div><div class="b ${r[2]||''}" style="width:${Math.min(100,Math.max(1,Math.abs(r[1])/mx*100))}%"></div></div><em>${o.f?o.f(r[1]):nf(r[1],1)}</em></div>`).join('')}
+function toggle(id,fn){const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.k)});fn(el.querySelector('button').dataset.k)}
+
+/* ---------- views ---------- */
+const SER=['v1 · sadece saatlik ARMA','v2 · + aylık katman','v3 · normal inovasyon','v3 · bootstrap','v3 · blok bootstrap','Son model (a2_model)'];
+const COL=['#8f7aa8','#2a9d8f','#e9a23b','#d35d6e','#4f6fd8','var(--blue)'];
+const init={
+genel(){const g=D.sim['Geçmiş 20 yıl (ERA5)'].ozet;const pts=[['v1',D.sim[SER[0]].ozet],['v2',D.sim[SER[1]].ozet],['blok b.',D.sim[SER[4]].ozet],['son',D.sim[SER[5]].ozet]].map(([n,o])=>[n,(o.p90/o.p50-1)*100]);const gv=(g.p90/g.p50-1)*100;
+plot('f-evo',(W,H)=>{const a=axes(W,H,[-.5,pts.length-.5],[-12,0],{xt:[],yf:v=>nf(v)+'%',r:78});let s=a.g;const bw=Math.min(60,(W-a.m.l-a.m.r)/pts.length*.5);pts.forEach(([n,v],i)=>{const x=a.sx(i);s+=`<rect x="${x-bw/2}" y="${a.sy(0)}" width="${bw}" height="${a.sy(v)-a.sy(0)}" fill="${i==pts.length-1?'var(--blue)':'var(--blue2)'}"/><text x="${x}" y="${a.sy(v)+16}" text-anchor="middle" class="k">${nf(v,1)}</text><text x="${x}" y="${H-a.m.b+18}" text-anchor="middle">${n}</text>`});return s+`<line x1="${a.m.l}" x2="${W-a.m.r+6}" y1="${a.sy(gv)}" y2="${a.sy(gv)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${W-a.m.r+10}" y="${a.sy(gv)+4}">geçmiş</text><text x="${W-a.m.r+10}" y="${a.sy(gv)+20}">${nf(gv,1)}%</text>`})},
+karsilastir(){const sel=new Set([SER[0],SER[1],SER[5]]);const c=$('#c-sel');c.innerHTML=SER.map((s,i)=>`<label><input type="checkbox" id="cb${i}" ${sel.has(s)?'checked':''}><i style="background:${COL[i]}"></i>${esc(s)}</label>`).join('');
+const gec=D.gecmis_aep.aep;const go=D.sim['Geçmiş 20 yıl (ERA5)'].ozet;
+const redraw=()=>{plot('f-cmp',(W,H)=>{const act=SER.filter(s=>sel.has(s));const h0=D.sim[SER[0]].hist;const xs=h0.n.map((_,i)=>h0.lo+i*h0.w);const ym=Math.max(.05,...act.map(s=>Math.max(...D.sim[s].hist.n)/1000));const a=axes(W,H,[24000,46000],[0,ym*1.05],{b:44,yf:v=>nf(v*100)+'%',yl:'yıl payı'});let s=a.g;act.forEach(k=>{const h=D.sim[k].hist,i=SER.indexOf(k);let d='';h.n.forEach((n,j)=>{const x0=a.sx(h.lo+j*h.w),x1=a.sx(h.lo+(j+1)*h.w),y=a.sy(n/1000);d+=(j?'L':'M')+x0+','+y+'L'+x1+','+y});s+=`<path d="${d}" fill="none" stroke="${COL[i]}" stroke-width="${k==SER[5]?3:2}"/>`;const p9=D.sim[k].ozet.p90;s+=`<line x1="${a.sx(p9)}" x2="${a.sx(p9)}" y1="${a.sy(0)}" y2="${a.sy(ym*.9)}" stroke="${COL[i]}" stroke-dasharray="3 3"/>`});gec.forEach(v=>{s+=`<line x1="${a.sx(v)}" x2="${a.sx(v)}" y1="${H-a.m.b+22}" y2="${H-a.m.b+34}" stroke="var(--ink)" stroke-width="1.5"/>`});return s});
+$('#l-cmp').innerHTML='<span>kesikli dikey çizgiler: her sürümün P90 değeri</span>'};
+c.addEventListener('change',e=>{const i=+e.target.id.slice(2);e.target.checked?sel.add(SER[i]):sel.delete(SER[i]);redraw()});redraw();
+const rows=[...SER,'Geçmiş 20 yıl (ERA5)'].map(k=>{const o=D.sim[k].ozet;return[k,o.ort,o.p50,o.p90,o.cv*100,(o.p90/o.p50-1)*100]});
+const sB=D.sarima_tablo.sat;const sv=(lab,ci)=>sB.find(r=>r[0]===lab)[ci];
+rows.splice(5,0,['SARIMA (B, elendi)',null,sv('P50 (MWh)',2),sv('P90 (MWh)',2),sv('AEP CV (gecmis 0.075)',2)*100,sv('P90/P50 - 1 (%)',2)]);
+D._cmp={kol:['ort. AEP','P50','P90','AEP CV %','P90/P50−1 %'],sat:rows};
+table('t-cmp','_cmp',{h:['Sürüm','ort. AEP','P50','P90','AEP CV %','P90/P50−1 %'],hl:r=>r[0]==SER[5],f:[null,nf,nf,nf,v=>nf(v,1),v=>nf(v,1)],cl:(v,ci,r)=>ci==4&&Math.abs(v-7.48)>1.2&&r[0][0]!=='G'?'bad':''});
+bars('b-cmp',rows.map(r=>[r[0],r[5],r[0].startsWith('G')?'g':r[0].startsWith('SAR')?'r':'']),{f:v=>nf(v,1)+'%',max:25})},
+veri(){toggle('c-saha',s=>{const e=D['era5_'+s];
+plot('f-yil',(W,H)=>{const all=[...e.ws100,...e.ws50,...e.nasa50];const a=axes(W,H,[2005,2024],[Math.floor(Math.min(...all)-.2),Math.ceil(Math.max(...all)+.2)],{xt:[2005,2008,2011,2014,2017,2020,2024],xf:String,yf:v=>nf(v,1)});return a.g+line(e.yil,e.ws100,a.sx,a.sy,'var(--blue)',2.5)+line(e.yil,e.ws50,a.sx,a.sy,'var(--blue2)',2.5)+line(e.yil,e.nasa50,a.sx,a.sy,'var(--red)',2.5)});
+const g1=D.g1.sat.find(r=>r[0]===s);const k=g1[D.g1.kol.indexOf('weibull_k_100m')],c=g1[D.g1.kol.indexOf('weibull_c_100m')];
+plot('f-hist',(W,H)=>{const h=e.hist100,N=h.n.reduce((a,b)=>a+b,0);const a=axes(W,H,[0,22],[0,Math.max(...h.n)*1.1],{yf:v=>nf(v/1000)+' bin'});let s2=a.g;const bw=a.sx(h.w)-a.sx(0);h.n.forEach((n,i)=>{const x=h.lo+i*h.w;if(x<22)s2+=`<rect x="${a.sx(x)+.5}" y="${a.sy(n)}" width="${Math.max(1,bw-1)}" height="${a.sy(0)-a.sy(n)}" fill="var(--blue2)"/>`});const xs=[],ys=[];for(let v=.1;v<=22;v+=.2){xs.push(v);ys.push(N*h.w*(k/c)*(v/c)**(k-1)*Math.exp(-((v/c)**k)))}s2+=line(xs,ys,a.sx,a.sy,'var(--red)',2.5);s2+=`<text x="${W-20}" y="30" text-anchor="end" class="k">Weibull k ${nf(k,2)}, c ${nf(c,2)} m/s</text>`;return s2});
+const two=(id,a1,a2,xs,xf)=>plot(id,(W,H)=>{const all=[...a1,...a2];const a=axes(W,H,[xs[0],xs[xs.length-1]],[Math.floor(Math.min(...all)-.3),Math.ceil(Math.max(...all)+.3)],{xt:xf,xf:String,yf:v=>nf(v,1),yn:4});return a.g+line(xs,a1,a.sx,a.sy,'var(--blue)',2.5)+line(xs,a2,a.sx,a.sy,'var(--blue2)',2.5)+`<text x="${W-18}" y="${a.sy(a1[a1.length-1])-8}" text-anchor="end">100 m</text><text x="${W-18}" y="${a.sy(a2[a2.length-1])-8}" text-anchor="end">10 m</text>`});
+two('f-ay',e.ay,e.ay_ws10,[1,2,3,4,5,6,7,8,9,10,11,12],[1,3,5,7,9,11]);two('f-saat',e.saat,e.saat_ws10,[...Array(24).keys()],[0,6,12,18,23]);
+plot('f-gul',(W,H)=>{const cx=W/2,cy=H/2,R=Math.min(W,H)/2-26,t=e.yon.reduce((a,b)=>a+b,0),mx=Math.max(...e.yon)/t;let g='';[.5,1].forEach(f=>g+=`<circle cx="${cx}" cy="${cy}" r="${R*f}" fill="none" stroke="var(--rule)"/>`);e.yon.forEach((v,i)=>{const p=v/t,r=R*p/mx,a0=(i*30+15-90-14)*Math.PI/180,a1=(i*30+15-90+14)*Math.PI/180;g+=`<path d="M${cx},${cy}L${cx+r*Math.cos(a0)},${cy+r*Math.sin(a0)}A${r},${r} 0 0 1 ${cx+r*Math.cos(a1)},${cy+r*Math.sin(a1)}Z" fill="var(--blue)" opacity=".85"/>`});['K','D','G','B'].forEach((l,i)=>{const a=(i*90-90)*Math.PI/180;g+=`<text x="${cx+(R+14)*Math.cos(a)}" y="${cy+(R+14)*Math.sin(a)+4}" text-anchor="middle" class="k">${l}</text>`});const im=e.yon.indexOf(Math.max(...e.yon));g+=`<text x="8" y="${H-8}">en büyük pay ${im*30}°–${im*30+30}° yönünden (%${nf(e.yon[im]/t*100)})</text>`;return g})});
+table('t-g1','g1',{cols:[0,8,9,10,11,12,13,14,15,16,17,18,19],h:['Saha','','','','','','','','Ort. hız 10 m','Ort. hız 100 m','Weibull k','Weibull c','α medyan','ρ kg/m³','Yıllık CV %','En zayıf yıl','En güçlü yıl','ERA5 50 m','NASA 50 m','Fark']})},
+scada(){const S=D.sacilim;plot('f-sac',(W,H)=>{const a=axes(W,H,[0,18],[0,18],{yl:'SCADA nasel, m/s'});let s=a.g;S.era5.forEach((x,i)=>{if(x<18&&S.scada[i]<18)s+=`<circle cx="${a.sx(x)}" cy="${a.sy(S.scada[i])}" r="2.2" fill="var(--grey)" opacity=".55"/>`});s+=line([0,18],[0,18],a.sx,a.sy,'var(--ink)',1.5,'5 4')+line([0,18],[0,18*.909],a.sx,a.sy,'var(--blue)',2.5);s+=`<text x="${W-20}" y="${H-46-16}" text-anchor="end" class="k">korelasyon ${nf(S.kor,2)} · oran ${nf(S.oran,3)}</text><text x="${W-20}" y="${H-46+18}" text-anchor="end">ERA5 göbek, m/s →</text>`;return s});
+const Y=D.scada_yillik;plot('f-uretim',(W,H)=>{const a=axes(W,H,[2015.4,2024.6],[0,40000],{xt:[2016,2017,2018,2019,2020,2021,2022,2023,2024],xf:v=>W<520?"'"+String(v).slice(2):String(v),yf:v=>nf(v/1000)+' bin'});let s=a.g;const bw=(a.sx(1)-a.sx(0))*.6;Y.sat.forEach(r=>{const y=+r[0],n=r[1],k=r[2]>0?r[2]:0;s+=`<rect x="${a.sx(y)-bw/2}" y="${a.sy(n)}" width="${bw}" height="${a.sy(0)-a.sy(n)}" fill="var(--blue)"/><rect x="${a.sx(y)-bw/2}" y="${a.sy(n+k)}" width="${bw}" height="${a.sy(n)-a.sy(n+k)}" fill="var(--red)"/>`;if(W>=400)s+=`<text x="${a.sx(y)}" y="${a.sy(n+k)-6}" text-anchor="middle">${nf(r[8]*100)}%</text>`});if(W>=400)s+=`<text x="${a.m.l+6}" y="${a.m.t+10}">üstteki sayı: net kapasite faktörü</text>`;return s});
+table('t-scada','scada_yillik',{cols:[0,1,2,3,6,8,9,10],h:['Yıl','Net MWh','Kayıp MWh','Kısıntı MWh','hız veri','kayıt','Ort. hız m/s','kayit_orani','CF net','CF brüt','Kayıp oranı'],f:[null,nf,nf,nf,v=>nf(v,2),pct,pct,pct],cl:(v,ci)=>ci==7&&v>.04?'bad':''});
+table('t-turbin','turbin',{cols:[0,1,2,4,6,7,8,9],h:['Türbin','Net MWh','Kayıp MWh','Kısıntı','Duruş MWh','hız veri','Ort. hız','CF %','Kayıp %','Göbek m'],f:[null,nf,nf,nf,v=>nf(v,2),pct,pct,nf]})},
+guc(){const yrs=Object.keys(D.guc_yil.yil);const sel=new Set();const c=$('#c-yil');c.innerHTML=yrs.map(y=>`<button data-k="${y}" aria-pressed="false">${y}</button>`).join('');c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const y=b.dataset.k;sel.has(y)?sel.delete(y):sel.add(y);b.setAttribute('aria-pressed',sel.has(y));draw('f-guc')});
+const R=D.guc_ref,O=D.guc_2016;plot('f-guc',(W,H)=>{const a=axes(W,H,[0,20],[0,2200],{yf:v=>nf(v)});let s=a.g;[...sel].forEach(y=>{s+=line(D.guc_yil.kutu,D.guc_yil.yil[y],a.sx,a.sy,'var(--grey)',1.5);const n=D.guc_yil.yil[y].length;});s+=line(O.kutu,O.kw,a.sx,a.sy,'var(--red)',2.5)+line(R.kutu,R.kw,a.sx,a.sy,'var(--blue)',3.5);s+=`<line x1="${a.sx(0)}" x2="${a.sx(20)}" y1="${a.sy(2050)}" y2="${a.sy(2050)}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${a.sx(.3)}" y="${a.sy(2050)-8}">nominal 2050 kW</text>`;const i=O.kutu.indexOf(14.25);if(i>=0)s+=`<text x="${a.sx(14.25)}" y="${a.sy(O.kw[i])+22}" text-anchor="middle" fill="var(--red)" class="k">2016: ~${nf(O.kw[i])} kW</text>`;s+=`<text x="${W-20}" y="${H-44}" text-anchor="end">nasel hızı, m/s →</text>`;return s});
+plot('f-gucfark',(W,H)=>{const xs=[],ys=[];O.kutu.forEach((k,i)=>{const j=R.kutu.indexOf(k);if(k>=4&&j>=0&&R.kw[j]>50){xs.push(k);ys.push((O.kw[i]/R.kw[j]-1)*100)}});const a=axes(W,H,[4,Math.max(...xs)],[Math.floor(Math.min(...ys)-1),2],{yf:v=>nf(v)+'%',yn:4});return a.g+`<line x1="${a.m.l}" x2="${W-a.m.r}" y1="${a.sy(0)}" y2="${a.sy(0)}" stroke="var(--ink)"/>`+line(xs,ys,a.sx,a.sy,'var(--red)',2.5)})},
+a1(){const k=D.bel_ufuk_kelmarsh,h=D.bel_ufuk_hill_of_towie;D._a1={kol:['Monte Carlo (A2) %','Analitik formül %','Fark (puan)'],sat:[...k.sat.map(r=>['Kelmarsh, '+r[0]+' yıl',r[5],r[6],r[6]-r[5]]),...h.sat.map(r=>['Hill of Towie, '+r[0]+' yıl',r[5],r[6],r[6]-r[5]])]};table('t-a1','_a1',{h:['Ufuk','Monte Carlo (A2), P90/P50−1 %','Analitik formül %','Fark (puan)'],f:[null,v=>nf(v,2),v=>nf(v,2),v=>nf(v,2)]})},
+v1(){const lab=['ACF 1 sa','ACF 6 sa','ACF 24 sa','ACF 48 sa'],g=lab.map(l=>rowv('v1_tablo',l,1)),s=lab.map(l=>rowv('v1_tablo',l,2));
+plot('f-acf1',(W,H)=>{const a=axes(W,H,[-.5,3.5],[0,1],{xt:[],yf:v=>nf(v,1),yn:5});let o=a.g;const bw=Math.min(34,(W-80)/12);lab.forEach((l,i)=>{const x=a.sx(i);[[g[i],'var(--grey)',-1],[s[i],'var(--blue)',1]].forEach(([v,c,d])=>{o+=`<rect x="${x+(d<0?-bw-2:2)}" y="${a.sy(v)}" width="${bw}" height="${a.sy(0)-a.sy(v)}" fill="${c}"/><text x="${x+(d<0?-bw/2-2:bw/2+2)}" y="${a.sy(v)-5}" text-anchor="middle">${nf(v,2)}</text>`});o+=`<text x="${x}" y="${H-a.m.b+18}" text-anchor="middle">${l.replace('ACF ','')}</text>`});return o});
+const t=D.arma_v1.sat.slice().sort((a,b)=>a[3]-b[3]);bars('b-bic',t.map((r,i)=>[`ARMA(${r[0]},${r[1]})`,r[3]-t[0][3],i?'g':'']),{f:v=>'+'+nf(v),max:130});
+table('t-v1','v1_tablo',{h:['Ölçüt','Geçmiş (ERA5)','v1 simülasyon'],hl:r=>/AEP CV|P90/.test(r[0])})},
+v2(){const ob=[0.198,0.218,0.169,0.121,0.147,0.153,0.164,0.097,0.133,0.165,0.14,0.18],hs=[0.126,0.131,0.128,0.113,0.128,0.112,0.117,0.105,0.11,0.112,0.118,0.134],ak=[0.137,0.135,0.126,0.112,0.093,0.076,0.066,0.069,0.084,0.103,0.12,0.131];const ay=['O','Ş','M','N','M','H','T','A','E','E','K','A'];
+plot('f-cift',(W,H)=>{const a=axes(W,H,[.5,12.5],[0,.25],{xt:[],yf:v=>nf(v,2),yn:5});let s=a.g;const bw=Math.max(3,(a.sx(1)-a.sx(0))/4);ob.forEach((v,i)=>{const x=a.sx(i+1);[[v,'var(--grey)'],[hs[i],'var(--blue2)'],[ak[i],'var(--blue)']].forEach(([u,c],j)=>{s+=`<rect x="${x+(j-1.5)*bw}" y="${a.sy(u)}" width="${bw-1}" height="${a.sy(0)-a.sy(u)}" fill="${c}"/>`});s+=`<text x="${x}" y="${H-a.m.b+18}" text-anchor="middle">${ay[i]}</text>`});return s});
+bars('b-kantil',[['Geçmiş',0,'g'],['v1 (sadece saatlik)',rowv('v2_tablo','ort. AEP farki (%)',2),''],['v2 normal varsayım',rowv('v2_tablo','ort. AEP farki (%)',3),'r'],['v2 kantil eşleme',rowv('v2_tablo','ort. AEP farki (%)',4),'']],{f:v=>(v>0?'+':'')+nf(v,2)+'%',max:2});
+table('t-v2','v2_tablo',{h:['Ölçüt','Geçmiş (20 yıl)','v1 sadece saatlik','v2 normal varsayım','v2 kantil eşleme'],hl:r=>/AEP CV|P90\/P50/.test(r[0])})},
+kuyruk(){const r1=D.kuyruk_tablo.sat.find(r=>r[0]==='saatlik degisim fazla basiklik'),r2=D.kuyruk_tablo.sat.find(r=>r[0]==='|degisim| ACF 1 sa (kumelenme)');const nm=['Geçmiş','Normal','Bootstrap','Blok bootstrap'],cl=['g','r','r',''];bars('b-kurt',nm.map((n,i)=>[n,r1[i+1],cl[i]]),{f:v=>nf(v,2)});bars('b-kum',nm.map((n,i)=>[n,r2[i+1],i==2?'r':cl[i]]),{f:v=>nf(v,3)});
+table('t-kuyruk','kuyruk_tablo',{h:['Ölçüt','Geçmiş (20 yıl)','Normal','Bootstrap','Blok bootstrap']})},
+sarima(){const t=D.sarima_tablo.sat,g=n=>t.find(r=>r[0]===n);const cv=g('AEP CV (gecmis 0.075)'),pp=g('P90/P50 - 1 (%)');const nm=['A · sin/cos','B · SARIMA','C · ikisi'];bars('b-sar1',[['Geçmiş',7.5,'g'],...nm.map((n,i)=>[n,cv[i+1]*100,i?'r':''])],{f:v=>nf(v,1)+'%',max:20});bars('b-sar2',[['Geçmiş',-7.52,'g'],...nm.map((n,i)=>[n,pp[i+1],i?'r':''])],{f:v=>nf(v,1)+'%',max:25});
+table('t-sarima','sarima_tablo',{h:['Ölçüt','A · sin/cos','B · SARIMA','C · ikisi'],hl:r=>/AEP CV|P90\/P50/.test(r[0])})},
+son(){toggle('c-son',s=>{const so=D.sahalar.sat[s==='kelmarsh'?0:1],K=D.sahalar.kol,v=n=>so[K.indexOf(n)];const sim=s==='kelmarsh'?D.sim[SER[5]]:D.sim_hot,gec=s==='kelmarsh'?D.gecmis_aep.aep:D.sim_hot.gecmis;
+$('#n-son').innerHTML=[[nf(v('P50')),'P50 brüt, MWh/yıl'],[nf(v('P90')),`P90 (%95 aralık ${nf(v('P90 %95 alt'))}–${nf(v('P90 %95 ust'))})`],[nf(v('P90/P50-1 %'),1)+'%','P90 / P50 − 1'],[nf(v('KS p'),2),'KS p (geçmiş ile)'],[nf(v('CF %'),1)+'%','kapasite faktörü'],[v('saatlik'),'saatlik katman (BIC)']].map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+plot('f-son',(W,H)=>{const h=sim.hist,xs=h.n.map((_,i)=>h.lo+i*h.w);const lo=h.lo,hi=h.lo+h.n.length*h.w;const a=axes(W,H,[lo,hi],[0,Math.max(...h.n)*1.15],{b:46,xf:v=>nf(v/1000)+' bin',yf:v=>nf(v)});let o=a.g;const bw=a.sx(lo+h.w)-a.sx(lo);h.n.forEach((n,i)=>{o+=`<rect x="${a.sx(xs[i])+.5}" y="${a.sy(n)}" width="${Math.max(1,bw-1)}" height="${a.sy(0)-a.sy(n)}" fill="var(--blue2)"/>`});[[sim.ozet.p90,'var(--red)','P90'],[sim.ozet.p50,'var(--blue)','P50']].forEach(([x,c,l])=>{o+=`<line x1="${a.sx(x)}" x2="${a.sx(x)}" y1="${a.sy(0)}" y2="${a.m.t+14}" stroke="${c}" stroke-width="2.5"/><text x="${a.sx(x)+(l=='P90'?-6:6)}" y="${a.m.t+12}" text-anchor="${l=='P90'?'end':'start'}" class="k">${l} ${nf(x)}</text>`});gec.forEach(x=>{o+=`<line x1="${a.sx(x)}" x2="${a.sx(x)}" y1="${H-a.m.b+24}" y2="${H-a.m.b+38}" stroke="var(--ink)" stroke-width="1.5"/>`});return o});
+const T=D['son_'+s];bars('b-son',T.sat.filter(r=>!/MWh|%/.test(r[0])).map(r=>[r[0],r[3],Math.abs(r[3]-1)>.1?'r':'']),{f:v=>nf(v,3),max:1.35});
+table('t-son','son_'+s,{h:['Ölçüt','Geçmiş','Simülasyon','Sim / Geçmiş'],cl:(v,ci)=>ci==3?(Math.abs(v-1)>.1?'bad':'good'):''})})},
+backtest(){const B=D.bt_scada.sat;plot('f-bt',(W,H)=>{const all=B.flatMap(r=>[r[1],r[3],r[4],r[6]]);const a=axes(W,H,[2016.4,2024.6],[Math.floor(Math.min(...all)/2000)*2000,Math.ceil(Math.max(...all)/2000)*2000],{xt:B.map(r=>+r[0]),xf:v=>W<520?"'"+String(v).slice(2):String(v),yf:v=>nf(v/1000)+' bin'});let s=a.g;const bw=Math.min(46,(a.sx(1)-a.sx(0))*.55);B.forEach(r=>{const x=a.sx(+r[0]),out=r[1]<r[4]||r[1]>r[3];s+=`<rect x="${x-bw/2}" y="${a.sy(r[3])}" width="${bw}" height="${a.sy(r[4])-a.sy(r[3])}" fill="var(--blue2)" opacity=".55"/><line x1="${x-bw/2}" x2="${x+bw/2}" y1="${a.sy(r[2])}" y2="${a.sy(r[2])}" stroke="var(--blue)" stroke-width="2.5"/><circle cx="${x}" cy="${a.sy(r[6])}" r="7" fill="none" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${x}" cy="${a.sy(r[1])}" r="5" fill="${out?'var(--red)':'var(--ink)'}"/>`;if(out)s+=`<text x="${x+bw/2+4}" y="${a.sy(r[1])+4}" fill="var(--red)" class="k">${r[0]==='2020'?'çok rüzgarlı':'P90 altı'}</text>`});return s});
+const K=D.kalibrasyon.sat.filter(r=>+r[0]>=2017);const kl=(id,ci,old,mean,sc,yf)=>plot(id,(W,H)=>{const ys=K.map(r=>r[ci]*sc),xs=K.map(r=>+r[0]);const mn0=Math.min(...ys,old),mx0=Math.max(...ys,old),pd=(mx0-mn0)*.15,lo=mn0-pd,hi=mx0+pd;const a=axes(W,H,[2016.5,2024.5],[lo,hi],{xt:xs,xf:v=>W<520?"'"+String(v).slice(2):String(v),yf:yf,yn:4});let s=a.g+`<line x1="${a.m.l}" x2="${W-a.m.r}" y1="${a.sy(old)}" y2="${a.sy(old)}" stroke="var(--grey)" stroke-width="2" stroke-dasharray="6 4"/><line x1="${a.m.l}" x2="${W-a.m.r}" y1="${a.sy(mean)}" y2="${a.sy(mean)}" stroke="var(--blue)" stroke-width="1.5"/>`;s+=line(xs,ys,a.sx,a.sy,'var(--ink)',1.5);xs.forEach((x,i)=>s+=`<circle cx="${a.sx(x)}" cy="${a.sy(ys[i])}" r="4.5" fill="var(--ink)"/>`);return s});
+kl('f-k',5,.934,.948,1,v=>nf(v,2));kl('f-kayip',6,1.5,3.4,100,v=>nf(v,0)+'%');
+table('t-btm','bt_model',{cols:[6,0,1,2,3,4,5],h:['Kat','Yöntem','P10–P90 içinde','P90 altında','CRPS','ort. fark %','Saha'],hl:r=>r[1]==='A2 modeli',f:[null,null,null,v=>nf(v,2),v=>nf(v,2),nf,v=>nf(v,2)]});
+table('t-bts','bt_scada',{h:['Yıl','Gerçek net','P50','P10','P90','PIT','Hindcast','Hindcast hata %'],f:[null,nf,nf,nf,nf,v=>nf(v,2),nf,v=>nf(v,2)],cl:(v,ci,r)=>ci==1&&(r[1]<r[4]||r[1]>r[3])?'bad':''})},
+belirsizlik(){toggle('c-bel',s=>{const Kt=D['bel_kay_'+s],U=D['bel_ufuk_'+s];bars('b-kay',Kt.sat.map(r=>[r[0],r[3]*100,/ERA5/.test(r[0])?'r':r[0]=='hava sansi'?'g':'']),{f:v=>nf(v,1)+'%',max:Math.max(2,...Kt.sat.map(r=>r[3]*100))});
+const rows=[];U.sat.forEach(r=>{rows.push([r[0]+' yıl · hava',r[4],'g']);rows.push([r[0]+' yıl · toplam',r[5],'r'])});bars('b-ufuk',rows,{f:v=>nf(v,1)+'%',max:25});
+const r20=U.sat[2];$('#n-bel').innerHTML=[[nf(r20[1]),'net P50, MWh/yıl (20 yıl)'],[nf(r20[3]),'net P90 toplam (20 yıl)'],[nf(r20[5],1)+'%','P90 / P50 − 1 (20 yıl)'],[nf(U.sat[0][5],1)+'%','tek yıl için P90 / P50 − 1'],[nf(r20[7]),'P99 (20 yıl)']].map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+table('t-kay','bel_kay_'+s,{h:['Kaynak','Sistematik %','Yıldan yıla %','20 yıl ort. %'],f:[null,pct,pct,pct]});table('t-ufuk','bel_ufuk_'+s,{h:['Ufuk (yıl)','P50','P90 sadece hava','P90 toplam','P90/P50−1 hava %','P90/P50−1 toplam %','analitik %','P99 toplam'],f:[null,nf,nf,nf,v=>nf(v,1),v=>nf(v,1),v=>nf(v,1),nf]})});
+bars('b-sig',D.sigma_v.sat.map(r=>['σ_v %'+nf(+r[0])+' (enerji σ %'+nf(r[1],1)+')',r[4],Math.round(+r[0])==7?'r':'']),{f:v=>nf(v,1)+'%',max:30})},
+sirada(){}
+};
+const done=new Set();
+function show(){let v=location.hash.slice(1);if(!V0.includes(v))v='genel';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const i=V0.indexOf(v),nav=[...document.querySelectorAll('nav a')];const p=nav[i-1],n=nav[i+1];$('#prev').style.visibility=p?'visible':'hidden';$('#next').style.visibility=n?'visible':'hidden';if(p){$('#prev').href=p.getAttribute('href');$('#prev').textContent='← '+p.textContent}if(n){$('#next').href=n.getAttribute('href');$('#next').textContent=n.textContent+' →'}if(D&&!done.has(v)){done.add(v);try{init[v]()}catch(e){console.error(v,e)}}const cur=document.querySelector('nav a[aria-current]');if(cur&&innerWidth<=900)cur.scrollIntoView({block:'nearest',inline:'center'});scrollTo(0,0)}
+addEventListener('hashchange',show);
+fetch('veri.json').then(r=>r.json()).then(j=>{D=j;show()}).catch(e=>{document.querySelector('main').insertAdjacentHTML('afterbegin','<p class="note r">Veri yüklenemedi: '+esc(e.message)+'</p>')});
+show();
+}
+</script>
+</body>
+</html>

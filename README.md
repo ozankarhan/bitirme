@@ -6,6 +6,8 @@ GTÜ Endüstri Mühendisliği Bitirme Projesi, 2026–2027
 Danışman: Dr. Öğr. Üyesi Kemal Dinçer Dingeç
 Ekip: Ozan Karhan · İrem Gökyokuş · Muhammet Emir Mor
 
+> **Projeye yeni mi katıldın? Buradan başla: [REHBER.md](REHBER.md)**. Bütün süreç adım adım, neden ve nasıl yapıldığıyla anlatılıyor. Rehberi bir yapay zekaya verip seni adım adım öğretmesini de isteyebilirsin (talimat rehberin başında).
+
 ## Amaç
 Açık verilerle (ERA5) 20–25 yıllık üretim senaryoları üretip "P90 senaryosunda NPV ≥ 0 mı?" sorusuyla saha–türbin ön fizibilite kararı vermek.
 
